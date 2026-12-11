@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Los Santos 3D — WebGL Edition</title>
+  <title>Los Santos 3D — Sıfırdan WebGL</title>
   <style>
     * {
       box-sizing: border-box;
@@ -34,19 +34,18 @@
     .hidden { display: none !important; }
     .flex-center { display: flex !important; align-items: center; justify-content: center; }
 
-    /* BAŞLANGIÇ & MOD SEÇİM EKRANI */
     .overlay-screen {
       position: fixed;
       inset: 0;
       z-index: 50;
-      background: radial-gradient(circle at 20% 20%, rgba(15, 23, 42, 0.92), rgba(2, 6, 23, 0.97));
+      background: radial-gradient(circle at 25% 20%, rgba(15, 23, 42, 0.92), rgba(2, 6, 23, 0.97));
       backdrop-filter: blur(10px);
       padding: 16px;
       overflow-y: auto;
     }
     .menu-box {
       width: 100%;
-      max-width: 720px;
+      max-width: 740px;
       background: rgba(15, 23, 42, 0.95);
       border: 1px solid rgba(250, 204, 21, 0.35);
       border-radius: 20px;
@@ -57,30 +56,25 @@
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
       gap: 12px;
-      margin: 16px 0;
+      margin: 14px 0;
     }
     .mode-card {
       background: rgba(2, 6, 23, 0.85);
       border: 1px solid rgba(148, 163, 184, 0.25);
       border-radius: 16px;
-      padding: 16px;
+      padding: 15px;
       text-align: center;
-      transition: transform 0.2s, border-color 0.2s;
-    }
-    .mode-card:hover {
-      transform: translateY(-3px);
-      border-color: #facc15;
     }
     .controls-guide {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
       gap: 8px;
-      background: rgba(2, 6, 23, 0.7);
+      background: rgba(2, 6, 23, 0.72);
       border: 1px solid rgba(56, 189, 248, 0.25);
       border-radius: 12px;
-      padding: 12px;
+      padding: 11px;
       font-size: 12px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
     .key-tag {
       display: inline-block;
@@ -94,7 +88,6 @@
       font-size: 11px;
     }
 
-    /* HUD */
     #hud { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
     .panel {
       pointer-events: auto;
@@ -109,13 +102,13 @@
       position: fixed;
       top: max(10px, env(safe-area-inset-top));
       left: max(10px, env(safe-area-inset-left));
-      width: min(310px, 56vw);
+      width: min(325px, 58vw);
     }
     #topRight {
       position: fixed;
       top: max(10px, env(safe-area-inset-top));
       right: max(10px, env(safe-area-inset-right));
-      width: min(215px, 40vw);
+      width: min(220px, 40vw);
       text-align: right;
     }
     #bottomLeft {
@@ -203,10 +196,10 @@
       top: 54px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(9, 13, 22, 0.94);
+      background: rgba(9, 13, 22, 0.95);
       border: 1px solid #38bdf8;
       color: #e0f2fe;
-      padding: 7px 14px;
+      padding: 8px 15px;
       border-radius: 10px;
       font-size: 12px;
       font-weight: 800;
@@ -220,10 +213,10 @@
 
     #contextMsg {
       position: fixed;
-      bottom: 155px;
+      bottom: 158px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(5, 150, 105, 0.92);
+      background: rgba(5, 150, 105, 0.94);
       color: #fff;
       padding: 7px 14px;
       border-radius: 10px;
@@ -234,7 +227,35 @@
       white-space: nowrap;
     }
 
-    /* MOBİL DOKUNMATİK */
+    /* MARKET VE PETROL MENÜSÜ */
+    #shopModal {
+      position: fixed;
+      inset: 0;
+      z-index: 45;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(6px);
+    }
+    .shop-card {
+      width: 100%;
+      max-width: 440px;
+      background: #0f172a;
+      border: 1px solid #facc15;
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
+    }
+    .shop-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(2, 6, 23, 0.75);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-top: 8px;
+      font-size: 12px;
+    }
+
     #touchUI { position: fixed; inset: 0; pointer-events: none; z-index: 14; }
     #stickBase {
       position: fixed;
@@ -292,11 +313,11 @@
   <div id="toast"></div>
   <div id="contextMsg" class="hidden"></div>
 
-  <!-- ANA MENÜ & KONTROL REHBERİ -->
+  <!-- ANA MENÜ -->
   <div id="startOverlay" class="overlay-screen flex-center">
     <div class="menu-box">
       <div style="text-align:center;">
-        <div style="font-size:11px;font-weight:900;color:#facc15;letter-spacing:2px;">THREE.JS GERÇEK 3D WEBGL MOTORU</div>
+        <div style="font-size:11px;font-weight:900;color:#facc15;letter-spacing:2px;">SIFIRDAN LOS SANTOS 3D • DAĞLAR • MARKET • PETROL</div>
         <h1 style="font-size:28px;font-weight:900;margin:4px 0;">LOS SANTOS 3D</h1>
         <p id="engineStatus" style="font-size:12px;color:#38bdf8;font-weight:700;">3D Motor Yükleniyor...</p>
       </div>
@@ -305,13 +326,13 @@
         <div class="mode-card">
           <div style="font-size:28px;">🎬</div>
           <h3 style="color:#facc15;margin:4px 0;">HİKAYE MODU</h3>
-          <p style="font-size:12px;color:#cbd5e1;margin-bottom:12px;">Franklin, Michael ve Trevor arasında geçiş yap, 8 görevi tamamla ve açık dünyada gez.</p>
+          <p style="font-size:12px;color:#cbd5e1;margin-bottom:12px;">Franklin ile başla; görevleri tamamladıkça Michael ve Trevor kilidini aç ve dağlara tırman.</p>
           <button id="playStoryBtn" type="button" class="btn btn-gold" style="width:100%;padding:11px;font-size:13px;">Hikaye Modu Başlat</button>
         </div>
         <div class="mode-card">
           <div style="font-size:28px;">🚔</div>
           <h3 style="color:#60a5fa;margin:4px 0;">POLİS DEVRİYESİ</h3>
-          <p style="font-size:12px;color:#cbd5e1;margin-bottom:12px;">LSPD memuru olarak sirenli polis aracıyla devriyeye çık, banka ve liman soyguncularını yakala.</p>
+          <p style="font-size:12px;color:#cbd5e1;margin-bottom:12px;">LSPD memuru olarak şehir, petrol istasyonu ve dağ yollarında devriye at, suçluları yakala.</p>
           <button id="playPoliceBtn" type="button" class="btn btn-blue" style="width:100%;padding:11px;font-size:13px;">Polis Girişi Yap</button>
         </div>
       </div>
@@ -322,7 +343,7 @@
         <div><span class="key-tag">SOL TIK</span> Ateş Et</div>
         <div><span class="key-tag">SPACE</span> Zıpla / El Freni</div>
         <div><span class="key-tag">F</span> Arabaya Bin / İn</div>
-        <div><span class="key-tag">E</span> Görevi Başlat</div>
+        <div><span class="key-tag">E</span> Görev / Market / Petrol</div>
         <div><span class="key-tag">Q</span> Silah Değiştir</div>
         <div><span class="key-tag">H</span> Polis Sireni Aç/Kapa</div>
       </div>
@@ -332,6 +353,18 @@
         <button id="gfxFastBtn" type="button" class="btn">⚡ Grafik: Akıcı (60 FPS)</button>
         <button id="toggleTouchMenuBtn" type="button" class="btn">📱 Mobil Tuşları Aç/Kapa</button>
       </div>
+    </div>
+  </div>
+
+  <!-- MARKET & PETROL PENCERESİ -->
+  <div id="shopModal" class="hidden flex-center">
+    <div class="shop-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 id="shopTitle" style="color:#facc15;font-size:17px;">🛒 24/7 Market</h3>
+        <button id="closeShopBtn" type="button" class="btn btn-red" style="padding:5px 9px;">Kapat [E]</button>
+      </div>
+      <div id="shopBalance" style="font-size:12px;color:#34d399;font-weight:800;margin-top:4px;">Bakiye: $25,000</div>
+      <div id="shopItemsList"></div>
     </div>
   </div>
 
@@ -345,8 +378,8 @@
 
       <div id="heroSwitchRow" style="display:flex;gap:4px;margin-bottom:6px;">
         <button id="char0Btn" type="button" class="btn" style="flex:1;padding:4px;font-size:11px;">1. Franklin</button>
-        <button id="char1Btn" type="button" class="btn" style="flex:1;padding:4px;font-size:11px;">2. Michael</button>
-        <button id="char2Btn" type="button" class="btn" style="flex:1;padding:4px;font-size:11px;">3. Trevor</button>
+        <button id="char1Btn" type="button" class="btn" style="flex:1;padding:4px;font-size:11px;">🔒 2. Michael</button>
+        <button id="char2Btn" type="button" class="btn" style="flex:1;padding:4px;font-size:11px;">🔒 3. Trevor</button>
       </div>
 
       <div style="background:rgba(2,6,23,0.75);border:1px solid rgba(250,204,21,0.35);border-radius:10px;padding:6px 8px;">
@@ -354,15 +387,15 @@
           <span id="missionStep">GÖREV 1/8</span>
           <span id="missionDist">Mesafe: -- m</span>
         </div>
-        <div id="missionName" style="font-size:12px;font-weight:900;margin-top:1px;">FIB Baskını</div>
-        <div id="missionInfo" style="font-size:10px;color:#cbd5e1;margin-top:2px;">Sarı ışık sütununa gidip [E] tuşuna bas.</div>
+        <div id="missionName" style="font-size:12px;font-weight:900;margin-top:1px;">Vinewood Zirve Baskını</div>
+        <div id="missionInfo" style="font-size:10px;color:#cbd5e1;margin-top:2px;">1. görevde Michael açılır, 2. görevde Trevor açılır.</div>
       </div>
 
       <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;">
         <button id="tpCenter" type="button" class="btn" style="font-size:10px;padding:4px 6px;">🏙️ Merkez</button>
-        <button id="tpLspd" type="button" class="btn btn-blue" style="font-size:10px;padding:4px 6px;">🚔 Karakol</button>
-        <button id="tpBeach" type="button" class="btn" style="font-size:10px;padding:4px 6px;">🏖️ Sahil</button>
-        <button id="tpHills" type="button" class="btn" style="font-size:10px;padding:4px 6px;">⛰️ Vinewood</button>
+        <button id="tpShop" type="button" class="btn btn-green" style="font-size:10px;padding:4px 6px;">🛒 Market</button>
+        <button id="tpPetrol" type="button" class="btn btn-gold" style="font-size:10px;padding:4px 6px;">⛽ Petrol</button>
+        <button id="tpMount" type="button" class="btn btn-blue" style="font-size:10px;padding:4px 6px;">⛰️ Dağ Zirvesi</button>
       </div>
     </div>
 
@@ -381,13 +414,18 @@
       </div>
       <div class="bar-bg"><div id="armorFill" class="bar-val" style="width:100%;background:#0ea5e9;"></div></div>
 
+      <div style="font-size:10px;font-weight:800;display:flex;justify-content:space-between;margin-top:4px;">
+        <span style="color:#facc15;">YAKIT</span><span id="fuelVal">100%</span>
+      </div>
+      <div class="bar-bg"><div id="fuelFill" class="bar-val" style="width:100%;background:#f59e0b;"></div></div>
+
       <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;">
         <span id="weaponText" style="font-size:11px;font-weight:900;color:#fde047;">Pistol .50</span>
         <button id="nextWeaponBtn" type="button" class="btn" style="padding:4px 7px;font-size:10px;">Silah [Q]</button>
       </div>
 
       <div style="display:flex;gap:4px;margin-top:5px;">
-        <button id="openMenuBtn" type="button" class="btn btn-gold" style="flex:1;padding:5px;font-size:11px;">☰ Menü &amp; Tuşlar</button>
+        <button id="openMenuBtn" type="button" class="btn btn-gold" style="flex:1;padding:5px;font-size:11px;">☰ Menü</button>
         <button id="freeCamBtn" type="button" class="btn" style="padding:5px 7px;font-size:11px;">🖱️ Kamera</button>
       </div>
     </div>
@@ -405,13 +443,12 @@
       </div>
       <div class="panel" style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;">
         <button id="sirenToggleBtn" type="button" class="btn btn-blue hidden">🚨 Siren [H]</button>
-        <button id="missionActBtn" type="button" class="btn btn-green">Görev [E]</button>
+        <button id="missionActBtn" type="button" class="btn btn-green">Etkileşim [E]</button>
         <button id="carActBtn" type="button" class="btn btn-gold">Araba [F]</button>
       </div>
     </div>
   </div>
 
-  <!-- DOKUNMATİK KONTROLLER -->
   <div id="touchUI" class="hidden">
     <div id="touchLookZone"></div>
     <div id="stickBase"><div id="stickThumb"></div></div>
@@ -421,7 +458,6 @@
     </div>
   </div>
 
-  <!-- THREE.JS CDN -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script>
     (function () {
@@ -431,7 +467,7 @@
         statusEl.style.color = '#f87171';
         return;
       }
-      statusEl.textContent = '3D WebGL Motoru Hazır • Mod Seç ve Oyna!';
+      statusEl.textContent = '3D WebGL Motoru Hazır • Dağlar, Market, Petrol & Görev Karakterleri Aktif';
       statusEl.style.color = '#4ade80';
 
       const canvas = document.getElementById('webglCanvas');
@@ -441,8 +477,9 @@
         started: false,
         mode: 'story',
         touchUI: isTouch,
-        highGfx: true,
+        shopOpen: false,
         heroIdx: 0,
+        unlocked: [true, false, false],
         cash: 25000,
         hp: 100,
         armor: 100,
@@ -456,7 +493,7 @@
         drivenCar: null,
         camYaw: 0,
         camPitch: 0.28,
-        playerPos: new THREE.Vector3(0, 0, 75),
+        playerPos: new THREE.Vector3(0, 0, 110),
         playerVelY: 0,
         onGround: true,
         walkTime: 0,
@@ -481,1037 +518,23 @@
 
       const WEAPONS = [
         { name: 'Jop / Yumruk', dmg: 45, range: 5, speed: 0, cd: 0.3 },
-        { name: 'Pistol .50', dmg: 45, range: 150, speed: 190, cd: 0.22 },
-        { name: 'Carbine Tüfek', dmg: 35, range: 200, speed: 250, cd: 0.11 },
-        { name: 'Pompalı Tüfek', dmg: 100, range: 70, speed: 170, cd: 0.55 },
-        { name: 'RPG Roketatar', dmg: 250, range: 240, speed: 145, cd: 0.9 }
+        { name: 'Pistol .50', dmg: 45, range: 160, speed: 195, cd: 0.22 },
+        { name: 'Carbine Tüfek', dmg: 35, range: 210, speed: 255, cd: 0.11 },
+        { name: 'Pompalı Tüfek', dmg: 100, range: 75, speed: 175, cd: 0.55 },
+        { name: 'RPG Roketatar', dmg: 250, range: 250, speed: 150, cd: 0.9 }
       ];
 
+      // 8 GÖREV: 1. görev Michael'ı açar, 2. görev Trevor'ı açar
       const STORY_MISSIONS = [
-        { name: 'FIB Baskını', start: [0, 45], enemy: [0, -25], count: 3, reward: 5000, desc: 'FIB önündeki 3 ajanı etkisiz hale getir.' },
-        { name: 'Liman Operasyonu', start: [150, 260], enemy: [150, 340], count: 4, reward: 8000, desc: 'Güney limanındaki 4 çete üyesini temizle.' },
-        { name: 'Grove Park Baskını', start: [-150, 240], enemy: [-150, 310], count: 4, reward: 10000, desc: 'Mahalledeki 4 haydutu indir.' },
-        { name: 'Vinewood Tepesi', start: [-150, -140], enemy: [-150, -220], count: 5, reward: 14000, desc: 'Tepedeki 5 korumayı yok et.' },
-        { name: 'Merkez Bankası', start: [150, 0], enemy: [150, -75], count: 6, reward: 22000, desc: 'Banka önündeki 6 güvenlik birimini alt et.' },
-        { name: 'Büyük Final', start: [0, -150], enemy: [0, -240], count: 7, reward: 50000, desc: 'Son baskın ekibindeki 7 hedefi temizle!' }
+        { name: 'Vinewood Tepesi Baskını', start: [0, 70], enemy: [0, -130], count: 3, reward: 6000, unlockIdx: 1, desc: 'Dağ yolundaki 3 hedefi indir; Michael karakteri açılsın!' },
+        { name: 'Mt. Chiliad Zirve Operasyonu', start: [-150, 70], enemy: [0, -290], count: 4, reward: 9000, unlockIdx: 2, desc: 'Yüksek dağdaki 4 düşmanı yok et; Trevor karakteri açılsın!' },
+        { name: 'Liman Konteyner Baskını', start: [150, 220], enemy: [150, 340], count: 4, reward: 11000, unlockIdx: null, desc: 'Liman bölgesindeki 4 çete üyesini temizle.' },
+        { name: 'Market Güvenlik Operasyonu', start: [140, 90], enemy: [165, 55], count: 4, reward: 13000, unlockIdx: null, desc: 'Market çevresindeki 4 saldırganı durdur.' },
+        { name: 'Petrol İstasyonu Baskını', start: [-140, 190], enemy: [-165, 220], count: 5, reward: 16000, unlockIdx: null, desc: 'Petrol istasyonundaki 5 korumayı etkisiz hale getir.' },
+        { name: 'Batı Yakası Çatışması', start: [-150, 70], enemy: [-220, -40], count: 5, reward: 20000, unlockIdx: null, desc: 'Batı caddesindeki 5 hedefi temizle.' },
+        { name: 'Sahil Şeridi Baskını', start: [0, 370], enemy: [0, 445], count: 6, reward: 28000, unlockIdx: null, desc: 'Sahildeki 6 kaçakçıyı alt et.' },
+        { name: 'Büyük Los Santos Finali', start: [0, -120], enemy: [0, -340], count: 7, reward: 60000, unlockIdx: null, desc: 'Dağ eteğindeki 7 hedefi indir ve büyük ödülü al!' }
       ];
 
       const POLICE_MISSIONS = [
-        { name: 'Banka Soygunu Müdahalesi', start: [150, 40], enemy: [150, -35], count: 4, reward: 7000, desc: 'Banka önündeki 4 silahlı soyguncuyu yakala.' },
-        { name: 'Sahil Kaçakçıları', start: [0, 360], enemy: [0, 430], count: 5, reward: 10000, desc: 'Sahildeki 5 kaçakçıyı etkisiz hale getir.' },
-        { name: 'Merkez Çete Çatışması', start: [-150, 0], enemy: [-150, -75], count: 6, reward: 15000, desc: 'Merkezdeki 6 silahlı şüpheliyi durdur.' }
-      ];
-
-      // THREE.JS SAHNE & RENDERER
-      const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, powerPreference: 'high-performance' });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      renderer.setSize(window.innerWidth, window.innerHeight);
-      renderer.shadowMap.enabled = true;
-      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-      renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.15;
-
-      const scene = new THREE.Scene();
-      scene.background = new THREE.Color(0x38bdf8);
-      scene.fog = new THREE.FogExp2(0x7dd3fc, 0.0014);
-
-      const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.3, 1200);
-
-      // IŞIKLANDIRMA
-      const hemiLight = new THREE.HemisphereLight(0xe0f2fe, 0x334155, 0.85);
-      scene.add(hemiLight);
-
-      const sunLight = new THREE.DirectionalLight(0xfffbeb, 1.35);
-      sunLight.position.set(180, 280, 160);
-      sunLight.castShadow = true;
-      sunLight.shadow.mapSize.width = 2048;
-      sunLight.shadow.mapSize.height = 2048;
-      sunLight.shadow.camera.near = 10;
-      sunLight.shadow.camera.far = 850;
-      const d = 260;
-      sunLight.shadow.camera.left = -d;
-      sunLight.shadow.camera.right = d;
-      sunLight.shadow.camera.top = d;
-      sunLight.shadow.camera.bottom = -d;
-      scene.add(sunLight);
-
-      // PROSEDÜREL ASFALT VE CAM DOKULARI
-      function makeRoadTex() {
-        const c = document.createElement('canvas');
-        c.width = 256; c.height = 256;
-        const g = c.getContext('2d');
-        g.fillStyle = '#1e293b';
-        g.fillRect(0, 0, 256, 256);
-        g.fillStyle = '#334155';
-        for (let i = 0; i < 600; i++) {
-          g.fillRect(Math.random() * 256, Math.random() * 256, 2, 2);
-        }
-        g.fillStyle = '#facc15';
-        g.fillRect(124, 16, 8, 96);
-        g.fillRect(124, 144, 8, 96);
-        const tex = new THREE.CanvasTexture(c);
-        tex.wrapS = THREE.RepeatWrapping;
-        tex.wrapT = THREE.RepeatWrapping;
-        return tex;
-      }
-
-      function makeWindowTex(wallHex, glowHex) {
-        const c = document.createElement('canvas');
-        c.width = 128; c.height = 256;
-        const g = c.getContext('2d');
-        g.fillStyle = wallHex;
-        g.fillRect(0, 0, 128, 256);
-        for (let y = 12; y < 244; y += 24) {
-          for (let x = 10; x < 118; x += 22) {
-            g.fillStyle = Math.random() > 0.25 ? glowHex : '#0f172a';
-            g.fillRect(x, y, 14, 15);
-          }
-        }
-        const tex = new THREE.CanvasTexture(c);
-        tex.wrapS = THREE.RepeatWrapping;
-        tex.wrapT = THREE.RepeatWrapping;
-        return tex;
-      }
-
-      const roadTex = makeRoadTex();
-
-      // ZEMİN, DENİZ VE YOLLAR
-      const groundMesh = new THREE.Mesh(
-        new THREE.PlaneGeometry(2400, 2400),
-        new THREE.MeshStandardMaterial({ color: 0x166534, roughness: 0.9 })
-      );
-      groundMesh.rotation.x = -Math.PI / 2;
-      groundMesh.receiveShadow = true;
-      scene.add(groundMesh);
-
-      const beachMesh = new THREE.Mesh(
-        new THREE.PlaneGeometry(2400, 140),
-        new THREE.MeshStandardMaterial({ color: 0xfde68a, roughness: 0.85 })
-      );
-      beachMesh.rotation.x = -Math.PI / 2;
-      beachMesh.position.set(0, 0.03, 510);
-      beachMesh.receiveShadow = true;
-      scene.add(beachMesh);
-
-      const oceanMesh = new THREE.Mesh(
-        new THREE.PlaneGeometry(2400, 900),
-        new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.18, metalness: 0.65 })
-      );
-      oceanMesh.rotation.x = -Math.PI / 2;
-      oceanMesh.position.set(0, 0.06, 1020);
-      scene.add(oceanMesh);
-
-      const STREET_X = [-300, -150, 0, 150, 300];
-      const STREET_Z = [-150, 0, 150, 300, 450];
-
-      STREET_X.forEach(function (rx) {
-        const t = roadTex.clone();
-        t.needsUpdate = true;
-        t.repeat.set(1, 32);
-        const road = new THREE.Mesh(
-          new THREE.PlaneGeometry(22, 660),
-          new THREE.MeshStandardMaterial({ map: t, roughness: 0.8 })
-        );
-        road.rotation.x = -Math.PI / 2;
-        road.position.set(rx, 0.08, 150);
-        road.receiveShadow = true;
-        scene.add(road);
-      });
-
-      STREET_Z.forEach(function (rz) {
-        const t = roadTex.clone();
-        t.needsUpdate = true;
-        t.repeat.set(1, 32);
-        const road = new THREE.Mesh(
-          new THREE.PlaneGeometry(22, 660),
-          new THREE.MeshStandardMaterial({ map: t, roughness: 0.8 })
-        );
-        road.rotation.x = -Math.PI / 2;
-        road.rotation.z = Math.PI / 2;
-        road.position.set(0, 0.09, rz);
-        road.receiveShadow = true;
-        scene.add(road);
-      });
-
-      // GÖKDELENLER VE BİNALAR
-      const bPalettes = [
-        ['#1e293b', '#7dd3fc'],
-        ['#334155', '#fde047'],
-        ['#1e3a8a', '#93c5fd'],
-        ['#3f3f46', '#a7f3d0']
-      ];
-      let bIdx = 0;
-      for (let gx = -225; gx <= 225; gx += 150) {
-        for (let gz = -75; gz <= 375; gz += 150) {
-          if (gx === 0 && gz === 75) continue;
-          const pal = bPalettes[bIdx % bPalettes.length];
-          const isPoliceHQ = (gx === -75 && gz === 75);
-          const h = isPoliceHQ ? 26 : (38 + (bIdx % 4) * 24);
-          const w = 44, d = 44;
-          const tex = makeWindowTex(isPoliceHQ ? '#1e3a8a' : pal[0], isPoliceHQ ? '#60a5fa' : pal[1]);
-          const mat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.35, metalness: 0.45 });
-          const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
-          mesh.position.set(gx, h / 2, gz);
-          mesh.castShadow = true;
-          mesh.receiveShadow = true;
-          scene.add(mesh);
-
-          // Çatı kenarı / neon şerit
-          const trim = new THREE.Mesh(
-            new THREE.BoxGeometry(w + 1.5, 1.4, d + 1.5),
-            new THREE.MeshStandardMaterial({ color: isPoliceHQ ? 0xef4444 : 0xfacc15, emissive: isPoliceHQ ? 0x991b1b : 0x713f12 })
-          );
-          trim.position.set(gx, h + 0.7, gz);
-          scene.add(trim);
-
-          state.colliders.push({ x: gx, z: gz, hw: w / 2 + 1.2, hd: d / 2 + 1.2 });
-          bIdx++;
-        }
-      }
-
-      // VINEWOOD TEPELERİ (ARKA PLAN DAĞLAR)
-      [[-280, -420, 140, 120], [0, -480, 180, 165], [290, -430, 150, 130]].forEach(function (mt) {
-        const cone = new THREE.Mesh(
-          new THREE.ConeGeometry(mt[2], mt[3], 12),
-          new THREE.MeshStandardMaterial({ color: 0x3f6212, roughness: 0.9 })
-        );
-        cone.position.set(mt[0], mt[3] / 2, mt[1]);
-        cone.receiveShadow = true;
-        scene.add(cone);
-      });
-
-      // PALMİYE AĞAÇLARI
-      const trunkMat = new THREE.MeshStandardMaterial({ color: 0x78350f });
-      const leafMat = new THREE.MeshStandardMaterial({ color: 0x15803d });
-      for (let i = 0; i < 65; i++) {
-        const tx = Math.sin(i * 17.3) * 340;
-        const tz = -180 + (i / 65) * 650;
-        let blocked = false;
-        STREET_X.forEach(function (rx) { if (Math.abs(tx - rx) < 16) blocked = true; });
-        STREET_Z.forEach(function (rz) { if (Math.abs(tz - rz) < 16) blocked = true; });
-        state.colliders.forEach(function (c) { if (Math.abs(tx - c.x) < c.hw + 4 && Math.abs(tz - c.z) < c.hd + 4) blocked = true; });
-        if (blocked) continue;
-
-        const tree = new THREE.Group();
-        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.65, 7, 7), trunkMat);
-        trunk.position.y = 3.5;
-        trunk.castShadow = true;
-        const crown = new THREE.Mesh(new THREE.DodecahedronGeometry(3.2, 1), leafMat);
-        crown.position.y = 7.4;
-        crown.castShadow = true;
-        tree.add(trunk, crown);
-        tree.position.set(tx, 0, tz);
-        scene.add(tree);
-      }
-
-      // 3D KARAKTER MODELİ OLUŞTURUCU
-      function createCharacterMesh(style) {
-        const group = new THREE.Group();
-        const skinMat = new THREE.MeshStandardMaterial({ color: style.skin, roughness: 0.6 });
-        const shirtMat = new THREE.MeshStandardMaterial({ color: style.shirt, roughness: 0.7 });
-        const pantsMat = new THREE.MeshStandardMaterial({ color: style.pants, roughness: 0.8 });
-
-        const torso = new THREE.Mesh(new THREE.BoxGeometry(0.85, 1.15, 0.45), shirtMat);
-        torso.position.y = 1.65;
-        torso.castShadow = true;
-
-        const head = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.52, 0.5), skinMat);
-        head.position.y = 2.52;
-        head.castShadow = true;
-
-        const legL = new THREE.Mesh(new THREE.BoxGeometry(0.32, 1.05, 0.36), pantsMat);
-        legL.position.set(-0.22, 0.55, 0);
-        legL.castShadow = true;
-
-        const legR = new THREE.Mesh(new THREE.BoxGeometry(0.32, 1.05, 0.36), pantsMat);
-        legR.position.set(0.22, 0.55, 0);
-        legR.castShadow = true;
-
-        const armL = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.95, 0.28), shirtMat);
-        armL.position.set(-0.58, 1.62, 0);
-        armL.castShadow = true;
-
-        const armR = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.95, 0.28), shirtMat);
-        armR.position.set(0.58, 1.62, 0);
-        armR.castShadow = true;
-
-        const gun = new THREE.Mesh(
-          new THREE.BoxGeometry(0.14, 0.2, 0.65),
-          new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.8, roughness: 0.2 })
-        );
-        gun.position.set(0.58, 1.55, -0.45);
-
-        group.add(torso, head, legL, legR, armL, armR, gun);
-        group.userData = { legL: legL, legR: legR, armL: armL, armR: armR, gun: gun, shirtMat: shirtMat, skinMat: skinMat, pantsMat: pantsMat };
-        return group;
-      }
-
-      const playerMesh = createCharacterMesh(HEROES[0]);
-      playerMesh.position.copy(state.playerPos);
-      scene.add(playerMesh);
-
-      // 3D ARABA MODELİ OLUŞTURUCU
-      function createCarMesh(colorHex, isPolice) {
-        const car = new THREE.Group();
-        const bodyMat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.22, metalness: 0.72 });
-        const glassMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.1, metalness: 0.9 });
-        const wheelMat = new THREE.MeshStandardMaterial({ color: 0x090d16, roughness: 0.85 });
-
-        const chassis = new THREE.Mesh(new THREE.BoxGeometry(2.7, 0.95, 5.6), bodyMat);
-        chassis.position.y = 0.82;
-        chassis.castShadow = true;
-        chassis.receiveShadow = true;
-
-        const cabin = new THREE.Mesh(new THREE.BoxGeometry(2.15, 0.75, 2.7), isPolice ? new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.3 }) : glassMat);
-        cabin.position.set(0, 1.62, 0.15);
-        cabin.castShadow = true;
-
-        const headL = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.22, 0.15), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
-        headL.position.set(-0.85, 0.85, -2.82);
-        const headR = headL.clone();
-        headR.position.x = 0.85;
-
-        const tailL = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.22, 0.15), new THREE.MeshBasicMaterial({ color: 0xef4444 }));
-        tailL.position.set(-0.85, 0.88, 2.82);
-        const tailR = tailL.clone();
-        tailR.position.x = 0.85;
-
-        car.add(chassis, cabin, headL, headR, tailL, tailR);
-
-        if (isPolice) {
-          const redBar = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.22, 0.35), new THREE.MeshBasicMaterial({ color: 0xef4444 }));
-          redBar.position.set(-0.45, 2.1, 0.15);
-          const blueBar = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.22, 0.35), new THREE.MeshBasicMaterial({ color: 0x3b82f6 }));
-          blueBar.position.set(0.45, 2.1, 0.15);
-          car.add(redBar, blueBar);
-          car.userData.redBar = redBar;
-          car.userData.blueBar = blueBar;
-        }
-
-        const wGeo = new THREE.CylinderGeometry(0.48, 0.48, 0.42, 14);
-        wGeo.rotateZ(Math.PI / 2);
-        [[-1.35, 0.48, -1.75], [1.35, 0.48, -1.75], [-1.35, 0.48, 1.75], [1.35, 0.48, 1.75]].forEach(function (p) {
-          const w = new THREE.Mesh(wGeo, wheelMat);
-          w.position.set(p[0], p[1], p[2]);
-          w.castShadow = true;
-          car.add(w);
-        });
-
-        return car;
-      }
-
-      function spawnCar(name, x, z, rotY, colorHex, isPolice, ai, axis) {
-        const mesh = createCarMesh(colorHex, isPolice);
-        mesh.position.set(x, 0, z);
-        mesh.rotation.y = rotY;
-        scene.add(mesh);
-        const obj = { name: name, mesh: mesh, speed: ai ? 22 : 0, maxSpeed: isPolice ? 105 : 100, isPolice: isPolice, ai: ai, axis: axis, dir: 1 };
-        state.cars.push(obj);
-        return obj;
-      }
-
-      spawnCar('Pegassi Zentorno V12', 10, 58, 0, 0xdc2626, false, false, null);
-      spawnCar('LSPD Polis Kruvazörü', -10, 58, 0, 0x0f172a, true, false, null);
-
-      const trafficColors = [0x2563eb, 0xf59e0b, 0x10b981, 0x8b5cf6, 0xe2e8f0];
-      for (let c = 0; c < 10; c++) {
-        const onZ = c % 2 === 0;
-        const lane = onZ ? STREET_X[c % STREET_X.length] : STREET_Z[c % STREET_Z.length];
-        spawnCar(
-          'Şehir Aracı',
-          onZ ? lane + 4 : (-240 + c * 45),
-          onZ ? (-120 + c * 45) : lane + 4,
-          onZ ? Math.PI : Math.PI / 2,
-          trafficColors[c % trafficColors.length],
-          false,
-          true,
-          onZ ? 'z' : 'x'
-        );
-      }
-
-      // YAYALAR
-      const pedColors = [0xe11d48, 0x0284c7, 0xd97706, 0x7c3aed, 0x059669];
-      for (let p = 0; p < 16; p++) {
-        const pm = createCharacterMesh({ shirt: pedColors[p % pedColors.length], pants: 0x1e293b, skin: 0xe0ac69 });
-        pm.userData.gun.visible = false;
-        const px = STREET_X[p % STREET_X.length] + (p % 2 === 0 ? -13 : 13);
-        const pz = -120 + p * 34;
-        pm.position.set(px, 0, pz);
-        scene.add(pm);
-        state.peds.push({ mesh: pm, dir: p % 2 === 0 ? 1 : -1, phase: p, alive: true, hp: 50 });
-      }
-
-      // GÖREV IŞIK SÜTUNU
-      const markerGroup = new THREE.Group();
-      const ringMesh = new THREE.Mesh(
-        new THREE.RingGeometry(2.8, 4.2, 32),
-        new THREE.MeshBasicMaterial({ color: 0xfacc15, side: THREE.DoubleSide })
-      );
-      ringMesh.rotation.x = -Math.PI / 2;
-      ringMesh.position.y = 0.15;
-      const beamMesh = new THREE.Mesh(
-        new THREE.CylinderGeometry(1.4, 1.4, 28, 16, 1, true),
-        new THREE.MeshBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 0.28, side: THREE.DoubleSide })
-      );
-      beamMesh.position.y = 14;
-      markerGroup.add(ringMesh, beamMesh);
-      scene.add(markerGroup);
-
-      function getMissions() {
-        return state.mode === 'police' ? POLICE_MISSIONS : STORY_MISSIONS;
-      }
-
-      function syncMarker() {
-        const m = getMissions()[state.missionIdx];
-        if (!m || state.missionActive) {
-          markerGroup.visible = false;
-          return;
-        }
-        markerGroup.visible = true;
-        markerGroup.position.set(m.start[0], 0, m.start[1]);
-        const col = state.mode === 'police' ? 0x3b82f6 : 0xfacc15;
-        ringMesh.material.color.setHex(col);
-        beamMesh.material.color.setHex(col);
-      }
-
-      function showToast(txt) {
-        const el = document.getElementById('toast');
-        el.textContent = txt;
-        el.classList.add('show');
-        clearTimeout(el._t);
-        el._t = setTimeout(function () { el.classList.remove('show'); }, 2200);
-      }
-
-      function hasCollision(x, z, r) {
-        if (Math.abs(x) > 460 || z < -460 || z > 520) return true;
-        for (let i = 0; i < state.colliders.length; i++) {
-          const c = state.colliders[i];
-          if (Math.abs(x - c.x) < c.hw + r && Math.abs(z - c.z) < c.hd + r) return true;
-        }
-        return false;
-      }
-
-      function switchHero(idx) {
-        if (state.drivenCar) { showToast('Önce araçtan in [F]!'); return; }
-        state.heroIdx = idx;
-        const h = HEROES[idx];
-        playerMesh.userData.shirtMat.color.setHex(h.shirt);
-        playerMesh.userData.pantsMat.color.setHex(h.pants);
-        playerMesh.userData.skinMat.color.setHex(h.skin);
-        for (let i = 0; i < 3; i++) {
-          const btn = document.getElementById('char' + i + 'Btn');
-          btn.style.background = i === idx ? '#facc15' : '#1e293b';
-          btn.style.color = i === idx ? '#090d16' : '#f8fafc';
-        }
-        showToast('Karakter: ' + h.name);
-      }
-
-      function startMode(mode) {
-        state.started = true;
-        state.mode = mode;
-        state.missionIdx = 0;
-        state.missionActive = false;
-        state.drivenCar = null;
-        state.stars = 0;
-        clearEnemies();
-        clearPolice();
-
-        document.getElementById('startOverlay').classList.add('hidden');
-        document.getElementById('startOverlay').classList.remove('flex-center');
-        document.getElementById('hud').classList.remove('hidden');
-        document.getElementById('touchUI').classList.toggle('hidden', !state.touchUI);
-
-        if (!state.touchUI) {
-          document.getElementById('lockBanner').classList.remove('hidden');
-        }
-
-        if (mode === 'police') {
-          document.getElementById('heroSwitchRow').classList.add('hidden');
-          switchHero(3);
-          state.playerPos.set(-15, 0, 62);
-          showToast('🚔 LSPD Polis Devriyesi Başladı!');
-        } else {
-          document.getElementById('heroSwitchRow').classList.remove('hidden');
-          state.playerPos.set(0, 0, 75);
-          switchHero(0);
-        }
-        playerMesh.position.copy(state.playerPos);
-        syncMarker();
-      }
-
-      function clearEnemies() {
-        state.enemies.forEach(function (e) { scene.remove(e.mesh); });
-        state.enemies = [];
-      }
-
-      function clearPolice() {
-        state.policeCars.forEach(function (p) { scene.remove(p.mesh); });
-        state.policeCars = [];
-      }
-
-      function syncPoliceChase() {
-        if (state.mode === 'police') return;
-        while (state.policeCars.length < Math.min(3, state.stars)) {
-          const ang = Math.random() * Math.PI * 2;
-          const pm = createCarMesh(0x0f172a, true);
-          pm.position.set(state.playerPos.x + Math.cos(ang) * 70, 0, state.playerPos.z + Math.sin(ang) * 70);
-          scene.add(pm);
-          state.policeCars.push({ mesh: pm });
-        }
-        if (state.stars === 0) clearPolice();
-      }
-
-      function startMission() {
-        if (state.drivenCar) { showToast('Görevi başlatmak için araçtan in [F]'); return; }
-        const m = getMissions()[state.missionIdx];
-        if (!m || state.missionActive) return;
-        if (Math.hypot(state.playerPos.x - m.start[0], state.playerPos.z - m.start[1]) > 14) {
-          showToast('Görev ışık sütununa yaklaş!');
-          return;
-        }
-        state.missionActive = true;
-        syncMarker();
-        clearEnemies();
-        for (let i = 0; i < m.count; i++) {
-          const ang = (i / m.count) * Math.PI * 2;
-          const em = createCharacterMesh({ shirt: 0x7e22ce, pants: 0x0f172a, skin: 0xd99b72 });
-          em.position.set(m.enemy[0] + Math.cos(ang) * 16, 0, m.enemy[1] + Math.sin(ang) * 16);
-          scene.add(em);
-          state.enemies.push({ mesh: em, hp: 80, alive: true, phase: i });
-        }
-        showToast('🔥 ' + m.name + ' Başladı!');
-      }
-
-      function toggleCar() {
-        if (state.drivenCar) {
-          const c = state.drivenCar.mesh;
-          state.playerPos.set(c.position.x + Math.cos(c.rotation.y) * 3.5, 0, c.position.z + Math.sin(c.rotation.y) * 3.5);
-          playerMesh.position.copy(state.playerPos);
-          playerMesh.visible = true;
-          state.drivenCar.speed = 0;
-          state.drivenCar = null;
-          document.getElementById('sirenToggleBtn').classList.add('hidden');
-          showToast('Araçtan indin');
-          return;
-        }
-        let best = null, minD = 14;
-        state.cars.forEach(function (c) {
-          const d = Math.hypot(c.mesh.position.x - state.playerPos.x, c.mesh.position.z - state.playerPos.z);
-          if (d < minD) { minD = d; best = c; }
-        });
-        if (best) {
-          best.ai = false;
-          state.drivenCar = best;
-          playerMesh.visible = false;
-          document.getElementById('sirenToggleBtn').classList.toggle('hidden', !best.isPolice);
-          showToast('🚗 ' + best.name + ' aracına bindin!');
-        } else {
-          showToast('Yakında araç yok');
-        }
-      }
-
-      function fireWeapon() {
-        if (!state.started || state.drivenCar || state.fireCd > 0) return;
-        const w = WEAPONS[state.weaponIdx];
-        state.fireCd = w.cd;
-        const dirX = -Math.sin(state.camYaw);
-        const dirZ = -Math.cos(state.camYaw);
-
-        if (w.speed === 0) {
-          hitEnemies(state.playerPos.x + dirX * 3, state.playerPos.z + dirZ * 3, w.range, w.dmg);
-          return;
-        }
-
-        const bMesh = new THREE.Mesh(
-          new THREE.SphereGeometry(0.22, 8, 8),
-          new THREE.MeshBasicMaterial({ color: 0xfacc15 })
-        );
-        bMesh.position.set(state.playerPos.x + dirX * 1.5, 1.65, state.playerPos.z + dirZ * 1.5);
-        scene.add(bMesh);
-        state.bullets.push({ mesh: bMesh, vx: dirX * w.speed, vz: dirZ * w.speed, dmg: w.dmg, life: w.range / w.speed });
-      }
-
-      function hitEnemies(x, z, r, dmg) {
-        state.enemies.forEach(function (en) {
-          if (en.alive && Math.hypot(en.mesh.position.x - x, en.mesh.position.z - z) < r) {
-            en.hp -= dmg;
-            if (en.hp <= 0) {
-              en.alive = false;
-              en.mesh.rotation.x = Math.PI / 2;
-              en.mesh.position.y = 0.35;
-              state.cash += 800;
-            }
-          }
-        });
-        state.peds.forEach(function (ped) {
-          if (ped.alive && Math.hypot(ped.mesh.position.x - x, ped.mesh.position.z - z) < r) {
-            ped.hp -= dmg;
-            if (ped.hp <= 0) {
-              ped.alive = false;
-              ped.mesh.rotation.x = Math.PI / 2;
-              ped.mesh.position.y = 0.35;
-              if (state.mode === 'story') {
-                state.stars = Math.min(5, state.stars + 1);
-                syncPoliceChase();
-              }
-            }
-          }
-        });
-      }
-
-      // FARE İLE SERBEST 360° KAMERA (POINTER LOCK + SÜRÜKLEME YEDEĞİ)
-      function requestFreeLook() {
-        if (state.touchUI || !state.started) return;
-        if (canvas.requestPointerLock) {
-          try { canvas.requestPointerLock(); } catch (e) {}
-        }
-      }
-
-      document.addEventListener('pointerlockchange', function () {
-        const locked = document.pointerLockElement === canvas;
-        document.getElementById('lockBanner').classList.toggle('hidden', locked || !state.started || state.touchUI);
-      });
-
-      canvas.addEventListener('mousedown', function (e) {
-        if (!state.started) return;
-        if (!state.touchUI && document.pointerLockElement !== canvas) {
-          requestFreeLook();
-        }
-        if (e.button === 0) {
-          fireWeapon();
-          state.dragMouse.active = true;
-          state.dragMouse.x = e.clientX;
-          state.dragMouse.y = e.clientY;
-        }
-      });
-
-      window.addEventListener('mousemove', function (e) {
-        if (!state.started) return;
-        if (document.pointerLockElement === canvas) {
-          state.camYaw -= e.movementX * 0.0028;
-          state.camPitch = Math.max(-0.25, Math.min(0.85, state.camPitch + e.movementY * 0.0022));
-        } else if (state.dragMouse.active) {
-          const dx = e.clientX - state.dragMouse.x;
-          const dy = e.clientY - state.dragMouse.y;
-          state.dragMouse.x = e.clientX;
-          state.dragMouse.y = e.clientY;
-          state.camYaw -= dx * 0.0045;
-          state.camPitch = Math.max(-0.25, Math.min(0.85, state.camPitch + dy * 0.0035));
-        }
-      });
-
-      window.addEventListener('mouseup', function () { state.dragMouse.active = false; });
-
-      // KLAVYE KONTROLLERİ
-      window.addEventListener('keydown', function (e) {
-        state.keys[e.key.toLowerCase()] = true;
-        if (!state.started) return;
-        const k = e.key.toLowerCase();
-        if (k === '1' && state.mode === 'story') switchHero(0);
-        else if (k === '2' && state.mode === 'story') switchHero(1);
-        else if (k === '3' && state.mode === 'story') switchHero(2);
-        else if (k === 'q') { state.weaponIdx = (state.weaponIdx + 1) % WEAPONS.length; showToast('Silah: ' + WEAPONS[state.weaponIdx].name); }
-        else if (k === 'e') startMission();
-        else if (k === 'f') toggleCar();
-        else if (k === 'h') { state.sirenOn = !state.sirenOn; showToast(state.sirenOn ? '🚨 Polis Sireni Açık' : 'Siren Kapalı'); }
-        else if (k === ' ') {
-          if (state.drivenCar) state.drivenCar.speed *= 0.55;
-          else if (state.onGround) { state.playerVelY = 14; state.onGround = false; }
-        }
-      });
-      window.addEventListener('keyup', function (e) { state.keys[e.key.toLowerCase()] = false; });
-
-      // MOBİL DOKUNMATİK KONTROLLER
-      const stickBase = document.getElementById('stickBase');
-      const stickThumb = document.getElementById('stickThumb');
-      stickBase.addEventListener('pointerdown', function (e) {
-        e.stopPropagation();
-        state.stick.id = e.pointerId;
-        stickBase.setPointerCapture(e.pointerId);
-      });
-      stickBase.addEventListener('pointermove', function (e) {
-        if (state.stick.id !== e.pointerId) return;
-        const r = stickBase.getBoundingClientRect();
-        let dx = e.clientX - (r.left + r.width / 2);
-        let dy = e.clientY - (r.top + r.height / 2);
-        const dist = Math.hypot(dx, dy);
-        if (dist > 36) { dx = (dx / dist) * 36; dy = (dy / dist) * 36; }
-        state.stick.dx = dx / 36;
-        state.stick.dy = dy / 36;
-        stickThumb.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
-      });
-      function endStick() { state.stick.id = null; state.stick.dx = 0; state.stick.dy = 0; stickThumb.style.transform = 'translate(0,0)'; }
-      stickBase.addEventListener('pointerup', endStick);
-      stickBase.addEventListener('pointercancel', endStick);
-
-      const lookZone = document.getElementById('touchLookZone');
-      lookZone.addEventListener('pointerdown', function (e) {
-        state.lookTouch.id = e.pointerId;
-        state.lookTouch.x = e.clientX;
-        state.lookTouch.y = e.clientY;
-        lookZone.setPointerCapture(e.pointerId);
-      });
-      lookZone.addEventListener('pointermove', function (e) {
-        if (state.lookTouch.id !== e.pointerId) return;
-        const dx = e.clientX - state.lookTouch.x;
-        const dy = e.clientY - state.lookTouch.y;
-        state.lookTouch.x = e.clientX;
-        state.lookTouch.y = e.clientY;
-        state.camYaw -= dx * 0.0065;
-        state.camPitch = Math.max(-0.2, Math.min(0.85, state.camPitch + dy * 0.005));
-      });
-      lookZone.addEventListener('pointerup', function () { state.lookTouch.id = null; });
-
-      // BUTON BAĞLANTILARI
-      document.getElementById('playStoryBtn').addEventListener('click', function () { startMode('story'); });
-      document.getElementById('playPoliceBtn').addEventListener('click', function () { startMode('police'); });
-      document.getElementById('lockBanner').addEventListener('click', requestFreeLook);
-      document.getElementById('freeCamBtn').addEventListener('click', requestFreeLook);
-
-      document.getElementById('gfxHighBtn').addEventListener('click', function () {
-        state.highGfx = true;
-        renderer.shadowMap.enabled = true;
-        showToast('✨ Yüksek Grafik ve Gölgeler Açık');
-      });
-      document.getElementById('gfxFastBtn').addEventListener('click', function () {
-        state.highGfx = false;
-        renderer.shadowMap.enabled = false;
-        showToast('⚡ Akıcı 60 FPS Modu Açık');
-      });
-      document.getElementById('toggleTouchMenuBtn').addEventListener('click', function () {
-        state.touchUI = !state.touchUI;
-        showToast(state.touchUI ? '📱 Mobil Kontroller Açık' : '🖥️ PC Fare/Klavye Modu');
-      });
-
-      document.getElementById('openMenuBtn').addEventListener('click', function () {
-        if (document.exitPointerLock) { try { document.exitPointerLock(); } catch (e) {} }
-        document.getElementById('startOverlay').classList.remove('hidden');
-        document.getElementById('startOverlay').classList.add('flex-center');
-      });
-
-      document.getElementById('char0Btn').addEventListener('click', function () { switchHero(0); });
-      document.getElementById('char1Btn').addEventListener('click', function () { switchHero(1); });
-      document.getElementById('char2Btn').addEventListener('click', function () { switchHero(2); });
-      document.getElementById('nextWeaponBtn').addEventListener('click', function () { state.weaponIdx = (state.weaponIdx + 1) % WEAPONS.length; showToast('Silah: ' + WEAPONS[state.weaponIdx].name); });
-      document.getElementById('missionActBtn').addEventListener('click', startMission);
-      document.getElementById('carActBtn').addEventListener('click', toggleCar);
-      document.getElementById('sirenToggleBtn').addEventListener('click', function () { state.sirenOn = !state.sirenOn; showToast(state.sirenOn ? '🚨 Siren Açık' : 'Siren Kapalı'); });
-      document.getElementById('mFireBtn').addEventListener('pointerdown', function (e) { e.stopPropagation(); fireWeapon(); });
-      document.getElementById('mJumpBtn').addEventListener('pointerdown', function (e) {
-        e.stopPropagation();
-        if (state.drivenCar) state.drivenCar.speed *= 0.55;
-        else if (state.onGround) { state.playerVelY = 14; state.onGround = false; }
-      });
-
-      function tp(x, z, label) {
-        if (state.drivenCar) toggleCar();
-        state.playerPos.set(x, 0, z);
-        playerMesh.position.copy(state.playerPos);
-        showToast(label);
-      }
-      document.getElementById('tpCenter').addEventListener('click', function () { tp(0, 75, '🏙️ Merkez'); });
-      document.getElementById('tpLspd').addEventListener('click', function () { tp(-75, 42, '🚔 LSPD Karakolu'); });
-      document.getElementById('tpBeach').addEventListener('click', function () { tp(0, 470, '🏖️ Vespucci Sahili'); });
-      document.getElementById('tpHills').addEventListener('click', function () { tp(-150, -140, '⛰️ Vinewood'); });
-
-      window.addEventListener('resize', function () {
-        camera.aspect = window.innerWidth / window.innerHeight;
-        camera.updateProjectionMatrix();
-        renderer.setSize(window.innerWidth, window.innerHeight);
-      });
-
-      // FİZİK VE OYUN DÖNGÜSÜ
-      let elapsed = 0;
-      function update(dt) {
-        elapsed += dt;
-        ringMesh.rotation.z = elapsed * 2;
-        beamMesh.position.y = 14 + Math.sin(elapsed * 3) * 1.5;
-
-        if (!state.started) {
-          camera.position.set(Math.sin(elapsed * 0.2) * 140, 75, Math.cos(elapsed * 0.2) * 140);
-          camera.lookAt(0, 15, 40);
-          return;
-        }
-
-        if (state.fireCd > 0) state.fireCd = Math.max(0, state.fireCd - dt);
-        if (state.enemyCd > 0) state.enemyCd = Math.max(0, state.enemyCd - dt);
-
-        const kFwd = (state.keys['w'] || state.keys['arrowup'] ? 1 : 0) - (state.keys['s'] || state.keys['arrowdown'] ? 1 : 0);
-        const kStrafe = (state.keys['d'] || state.keys['arrowright'] ? 1 : 0) - (state.keys['a'] || state.keys['arrowleft'] ? 1 : 0);
-        const fwd = Math.abs(state.stick.dy) > 0.1 ? -state.stick.dy : kFwd;
-        const strafe = Math.abs(state.stick.dx) > 0.1 ? state.stick.dx : kStrafe;
-
-        if (state.drivenCar) {
-          const car = state.drivenCar;
-          if (Math.abs(strafe) > 0.05) {
-            car.mesh.rotation.y -= strafe * 2.2 * dt;
-            state.camYaw -= strafe * 1.4 * dt;
-          }
-          if (fwd > 0.05) car.speed = Math.min(car.maxSpeed, car.speed + 55 * fwd * dt);
-          else if (fwd < -0.05) car.speed = Math.max(-35, car.speed + 48 * fwd * dt);
-          else car.speed *= Math.pow(0.2, dt);
-
-          const nx = car.mesh.position.x - Math.sin(car.mesh.rotation.y) * car.speed * dt;
-          const nz = car.mesh.position.z - Math.cos(car.mesh.rotation.y) * car.speed * dt;
-          if (!hasCollision(nx, nz, 2.2)) {
-            car.mesh.position.x = nx;
-            car.mesh.position.z = nz;
-          } else {
-            car.speed *= -0.35;
-          }
-          state.playerPos.copy(car.mesh.position);
-        } else {
-          playerMesh.rotation.y = state.camYaw;
-          playerMesh.userData.gun.visible = state.weaponIdx > 0;
-
-          const moving = Math.abs(fwd) > 0.05 || Math.abs(strafe) > 0.05;
-          if (moving) {
-            state.walkTime += 12 * dt;
-            const fX = -Math.sin(state.camYaw), fZ = -Math.cos(state.camYaw);
-            const rX = Math.cos(state.camYaw), rZ = -Math.sin(state.camYaw);
-            const vx = (fX * fwd + rX * strafe) * 24 * dt;
-            const vz = (fZ * fwd + rZ * strafe) * 24 * dt;
-            if (!hasCollision(state.playerPos.x + vx, state.playerPos.z, 0.9)) state.playerPos.x += vx;
-            if (!hasCollision(state.playerPos.x, state.playerPos.z + vz, 0.9)) state.playerPos.z += vz;
-
-            const sw = Math.sin(state.walkTime) * 0.65;
-            playerMesh.userData.legL.rotation.x = sw;
-            playerMesh.userData.legR.rotation.x = -sw;
-            playerMesh.userData.armL.rotation.x = -sw * 0.7;
-          } else {
-            playerMesh.userData.legL.rotation.x = 0;
-            playerMesh.userData.legR.rotation.x = 0;
-            playerMesh.userData.armL.rotation.x = 0;
-          }
-
-          state.playerVelY -= 36 * dt;
-          state.playerPos.y += state.playerVelY * dt;
-          if (state.playerPos.y <= 0) {
-            state.playerPos.y = 0;
-            state.playerVelY = 0;
-            state.onGround = true;
-          }
-          playerMesh.position.copy(state.playerPos);
-        }
-
-        // TRAFİK VE SİRENLER
-        state.cars.forEach(function (c) {
-          if (c.isPolice && c.mesh.userData.redBar) {
-            const flash = Math.sin(elapsed * 16) > 0;
-            c.mesh.userData.redBar.material.color.setHex(state.sirenOn ? (flash ? 0xef4444 : 0x450a0a) : 0x7f1d1d);
-            c.mesh.userData.blueBar.material.color.setHex(state.sirenOn ? (!flash ? 0x3b82f6 : 0x172554) : 0x1e3a8a);
-          }
-          if (!c.ai || c === state.drivenCar) return;
-          if (c.axis === 'z') {
-            c.mesh.position.z += c.dir * 22 * dt;
-            c.mesh.rotation.y = c.dir > 0 ? Math.PI : 0;
-            if (c.mesh.position.z > 460) c.dir = -1;
-            if (c.mesh.position.z < -160) c.dir = 1;
-          } else {
-            c.mesh.position.x += c.dir * 22 * dt;
-            c.mesh.rotation.y = c.dir > 0 ? -Math.PI / 2 : Math.PI / 2;
-            if (c.mesh.position.x > 310) c.dir = -1;
-            if (c.mesh.position.x < -310) c.dir = 1;
-          }
-        });
-
-        // POLİS TAKİBİ
-        state.policeCars.forEach(function (pc) {
-          const dx = state.playerPos.x - pc.mesh.position.x;
-          const dz = state.playerPos.z - pc.mesh.position.z;
-          const dist = Math.hypot(dx, dz) || 1;
-          pc.mesh.rotation.y = Math.atan2(-dx, -dz);
-          if (dist > 14) {
-            pc.mesh.position.x += (dx / dist) * 30 * dt;
-            pc.mesh.position.z += (dz / dist) * 30 * dt;
-          }
-        });
-
-        // YAYALAR
-        state.peds.forEach(function (ped) {
-          if (!ped.alive) return;
-          ped.phase += 6 * dt;
-          ped.mesh.position.z += ped.dir * 4.5 * dt;
-          ped.mesh.rotation.y = ped.dir > 0 ? Math.PI : 0;
-          ped.mesh.userData.legL.rotation.x = Math.sin(ped.phase) * 0.5;
-          ped.mesh.userData.legR.rotation.x = -Math.sin(ped.phase) * 0.5;
-          if (ped.mesh.position.z > 460) ped.dir = -1;
-          if (ped.mesh.position.z < -160) ped.dir = 1;
-        });
-
-        // DÜŞMANLAR VE GÖREV KONTROLÜ
-        let liveEnemies = 0;
-        state.enemies.forEach(function (en) {
-          if (!en.alive) return;
-          liveEnemies++;
-          const dx = state.playerPos.x - en.mesh.position.x;
-          const dz = state.playerPos.z - en.mesh.position.z;
-          const dist = Math.hypot(dx, dz) || 1;
-          en.mesh.rotation.y = Math.atan2(-dx, -dz);
-          if (dist > 14 && dist < 110) {
-            en.phase += 8 * dt;
-            en.mesh.position.x += (dx / dist) * 10 * dt;
-            en.mesh.position.z += (dz / dist) * 10 * dt;
-            en.mesh.userData.legL.rotation.x = Math.sin(en.phase) * 0.5;
-            en.mesh.userData.legR.rotation.x = -Math.sin(en.phase) * 0.5;
-          }
-          if (dist < 75 && state.enemyCd <= 0) {
-            state.enemyCd = 1.4;
-            if (state.armor > 0) state.armor = Math.max(0, state.armor - 4);
-            else state.hp = Math.max(0, state.hp - 4);
-            if (state.hp <= 0) {
-              state.hp = 100; state.armor = 100; state.missionActive = false; clearEnemies(); syncMarker();
-              showToast('💀 Hastaneye kaldırıldın!');
-            }
-          }
-        });
-
-        const missions = getMissions();
-        if (state.missionActive && state.enemies.length > 0 && liveEnemies === 0) {
-          const cur = missions[state.missionIdx];
-          state.cash += cur.reward;
-          state.missionActive = false;
-          clearEnemies();
-          state.missionIdx = (state.missionIdx + 1) % missions.length;
-          syncMarker();
-          showToast('🏆 ' + cur.name + ' Tamamlandı! +$' + cur.reward.toLocaleString());
-        }
-
-        // MERMİLER
-        for (let i = state.bullets.length - 1; i >= 0; i--) {
-          const b = state.bullets[i];
-          b.mesh.position.x += b.vx * dt;
-          b.mesh.position.z += b.vz * dt;
-          b.life -= dt;
-          let hit = false;
-          state.enemies.forEach(function (en) {
-            if (en.alive && Math.hypot(en.mesh.position.x - b.mesh.position.x, en.mesh.position.z - b.mesh.position.z) < 2.2) {
-              en.hp -= b.dmg;
-              hit = true;
-              if (en.hp <= 0) {
-                en.alive = false;
-                en.mesh.rotation.x = Math.PI / 2;
-                en.mesh.position.y = 0.35;
-                state.cash += 800;
-              }
-            }
-          });
-          state.peds.forEach(function (ped) {
-            if (!hit && ped.alive && Math.hypot(ped.mesh.position.x - b.mesh.position.x, ped.mesh.position.z - b.mesh.position.z) < 2.0) {
-              ped.hp -= b.dmg;
-              hit = true;
-              if (ped.hp <= 0) {
-                ped.alive = false;
-                ped.mesh.rotation.x = Math.PI / 2;
-                ped.mesh.position.y = 0.35;
-                if (state.mode === 'story') { state.stars = Math.min(5, state.stars + 1); syncPoliceChase(); }
-              }
-            }
-          });
-          if (hit || b.life <= 0) {
-            scene.remove(b.mesh);
-            state.bullets.splice(i, 1);
-          }
-        }
-
-        // 3. ŞAHIS KAMERA KONUMU
-        const camDist = state.drivenCar ? 13.5 : 7.8;
-        const camH = state.drivenCar ? 4.2 : 2.9;
-        const cx = state.playerPos.x + Math.sin(state.camYaw) * Math.cos(state.camPitch) * camDist;
-        const cy = state.playerPos.y + camH + Math.sin(state.camPitch) * camDist;
-        const cz = state.playerPos.z + Math.cos(state.camYaw) * Math.cos(state.camPitch) * camDist;
-        camera.position.lerp(new THREE.Vector3(cx, Math.max(1.2, cy), cz), Math.min(1, 18 * dt));
-        camera.lookAt(state.playerPos.x, state.playerPos.y + (state.drivenCar ? 1.6 : 1.9), state.playerPos.z);
-
-        // HUD GÜNCELLEME
-        const hero = HEROES[state.heroIdx];
-        document.getElementById('modeHeroText').textContent = (state.mode === 'police' ? 'POLİS' : 'HİKAYE') + ' • ' + hero.name.toUpperCase();
-        document.getElementById('moneyText').textContent = '$' + state.cash.toLocaleString();
-        document.getElementById('hpVal').textContent = state.hp;
-        document.getElementById('armorVal').textContent = state.armor;
-        document.getElementById('hpFill').style.width = state.hp + '%';
-        document.getElementById('armorFill').style.width = state.armor + '%';
-        document.getElementById('weaponText').textContent = WEAPONS[state.weaponIdx].name;
-
-        document.querySelectorAll('#starsRow [data-s]').forEach(function (el) {
-          el.style.color = Number(el.getAttribute('data-s')) <= state.stars ? '#facc15' : '#475569';
-        });
-
-        const curM = missions[state.missionIdx];
-        const distM = Math.round(Math.hypot(state.playerPos.x - curM.start[0], state.playerPos.z - curM.start[1]));
-        document.getElementById('missionStep').textContent = 'GÖREV ' + (state.missionIdx + 1) + '/' + missions.length;
-        document.getElementById('missionDist').textContent = state.missionActive ? ('Hedef: ' + liveEnemies) : ('Mesafe: ' + distM + ' m');
-        document.getElementById('missionName').textContent = curM.name;
-        document.getElementById('missionInfo').textContent = curM.desc;
-
-        const carPanel = document.getElementById('carPanel');
-        if (state.drivenCar) {
-          carPanel.classList.remove('hidden');
-          document.getElementById('carTitle').textContent = state.drivenCar.name;
-          document.getElementById('carSpeed').textContent = Math.round(Math.abs(state.drivenCar.speed) * 2.2) + ' KM/S';
-        } else {
-          carPanel.classList.add('hidden');
-        }
-
-        const ctxMsg = document.getElementById('contextMsg');
-        let promptTxt = '';
-        if (!state.drivenCar) {
-          if (!state.missionActive && distM < 14) promptTxt = '🔥 Görevi başlatmak için [E] bas: ' + curM.name;
-          else {
-            state.cars.forEach(function (c) {
-              if (Math.hypot(c.mesh.position.x - state.playerPos.x, c.mesh.position.z - state.playerPos.z) < 14) {
-                promptTxt = '🚗 Binmek için [F] bas: ' + c.name;
-              }
-            });
-          }
-        }
-        if (promptTxt) { ctxMsg.textContent = promptTxt; ctxMsg.classList.remove('hidden'); }
-        else ctxMsg.classList.add('hidden');
-
-        // MİNİ RADAR
-        const rc = document.getElementById('radarCanvas').getContext('2d');
-        rc.fillStyle = '#040914';
-        rc.fillRect(0, 0, 124, 124);
-        const sc = 0.2;
-        rc.strokeStyle = '#334155';
-        rc.lineWidth = 3;
-        STREET_X.forEach(function (rx) {
-          const x = 62 + (rx - state.playerPos.x) * sc;
-          rc.beginPath(); rc.moveTo(x, 0); rc.lineTo(x, 124); rc.stroke();
-        });
-        STREET_Z.forEach(function (rz) {
-          const y = 62 + (rz - state.playerPos.z) * sc;
-          rc.beginPath(); rc.moveTo(0, y); rc.lineTo(124, y); rc.stroke();
-        });
-        rc.fillStyle = state.mode === 'police' ? '#3b82f6' : '#facc15';
-        rc.beginPath();
-        rc.arc(62 + (curM.start[0] - state.playerPos.x) * sc, 62 + (curM.start[1] - state.playerPos.z) * sc, 4, 0, Math.PI * 2);
-        rc.fill();
-
-        rc.save();
-        rc.translate(62, 62);
-        rc.rotate(-state.camYaw);
-        rc.fillStyle = '#38bdf8';
-        rc.beginPath(); rc.moveTo(0, -6); rc.lineTo(4, 5); rc.lineTo(-4, 5); rc.closePath(); rc.fill();
-        rc.restore();
-      }
-
-      let last = 0, fCount = 0, fTimer = 0;
-      function animate(now) {
-        if (!last) last = now;
-        const dt = Math.min(0.05, (now - last) / 1000);
-        last = now;
-        fCount++; fTimer += dt;
-        if (fTimer >= 0.5) {
-          document.getElementById('fpsText').textContent = Math.round(fCount / fTimer) + ' FPS';
-          fCount = 0; fTimer = 0;
-        }
-        update(dt);
-        renderer.render(scene, camera);
-        requestAnimationFrame(animate);
-      }
-      requestAnimationFrame(animate);
-    })();
-  </script>
-</body>
-</html>
+        { name: 'Petrol İstasyonu Soygunu', start: [-140, 190], enemy: [-165, 22
