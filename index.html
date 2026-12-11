@@ -3,9 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Los Santos 3D — Hikaye &amp; Polis Modu</title>
+  <title>Los Santos 3D — WebGL Edition</title>
   <style>
     * {
       box-sizing: border-box;
@@ -14,7 +12,6 @@
       user-select: none;
       -webkit-user-select: none;
       -webkit-touch-callout: none;
-      -webkit-tap-highlight-color: transparent;
     }
     html, body {
       position: fixed;
@@ -22,114 +19,114 @@
       width: 100%;
       height: 100dvh;
       overflow: hidden;
-      overscroll-behavior: none;
-      touch-action: none;
-      background: #030712;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      background: #020617;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       color: #f8fafc;
     }
-    #gameCanvas {
+    #webglCanvas {
       position: fixed;
       inset: 0;
       width: 100vw;
       height: 100dvh;
       display: block;
       touch-action: none;
-      cursor: crosshair;
     }
     .hidden { display: none !important; }
     .flex-center { display: flex !important; align-items: center; justify-content: center; }
 
-    /* YÜKLEME EKRANI */
-    #loadingScreen {
+    /* BAŞLANGIÇ & MOD SEÇİM EKRANI */
+    .overlay-screen {
       position: fixed;
       inset: 0;
-      z-index: 100;
-      background: radial-gradient(circle at 25% 20%, #1e293b 0%, #090d16 55%, #020617 100%);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(28px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+      z-index: 50;
+      background: radial-gradient(circle at 20% 20%, rgba(15, 23, 42, 0.92), rgba(2, 6, 23, 0.97));
+      backdrop-filter: blur(10px);
+      padding: 16px;
+      overflow-y: auto;
     }
-    .load-art-grid {
+    .menu-box {
+      width: 100%;
+      max-width: 720px;
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid rgba(250, 204, 21, 0.35);
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.85);
+    }
+    .mode-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
       gap: 12px;
-      max-width: 760px;
-      width: 100%;
-      margin: auto;
+      margin: 16px 0;
     }
-    .art-card {
-      background: linear-gradient(160deg, rgba(30, 41, 59, 0.9), rgba(15, 23, 42, 0.95));
-      border: 2px solid rgba(250, 204, 21, 0.35);
+    .mode-card {
+      background: rgba(2, 6, 23, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.25);
       border-radius: 16px;
-      padding: 16px 12px;
+      padding: 16px;
       text-align: center;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6);
-      transition: transform 0.3s ease, border-color 0.3s ease;
+      transition: transform 0.2s, border-color 0.2s;
     }
-    .art-card.active {
+    .mode-card:hover {
+      transform: translateY(-3px);
       border-color: #facc15;
-      transform: translateY(-6px);
     }
-    .load-bar-wrap {
-      width: 100%;
-      max-width: 680px;
-      margin: 0 auto;
+    .controls-guide {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 8px;
+      background: rgba(2, 6, 23, 0.7);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 12px;
+      margin-bottom: 14px;
     }
-    .load-track {
-      width: 100%;
-      height: 10px;
-      background: rgba(30, 41, 59, 0.9);
-      border-radius: 99px;
-      overflow: hidden;
-      border: 1px solid rgba(250, 204, 21, 0.4);
-    }
-    .load-fill {
-      width: 0%;
-      height: 100%;
-      background: linear-gradient(90deg, #eab308, #facc15, #fef08a);
-      transition: width 0.12s linear;
+    .key-tag {
+      display: inline-block;
+      background: #1e293b;
+      border: 1px solid #475569;
+      color: #facc15;
+      font-weight: 900;
+      padding: 2px 6px;
+      border-radius: 6px;
+      margin-right: 4px;
+      font-size: 11px;
     }
 
     /* HUD */
-    #hudRoot { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
-    .hud-panel {
+    #hud { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
+    .panel {
       pointer-events: auto;
-      background: rgba(9, 14, 26, 0.86);
-      border: 1px solid rgba(148, 163, 184, 0.26);
-      -webkit-backdrop-filter: blur(10px);
-      backdrop-filter: blur(10px);
+      background: rgba(9, 14, 26, 0.84);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      backdrop-filter: blur(8px);
       border-radius: 14px;
-      padding: 8px 11px;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+      padding: 9px 12px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
     }
-    #topLeftHud {
+    #topLeft {
       position: fixed;
       top: max(10px, env(safe-area-inset-top));
       left: max(10px, env(safe-area-inset-left));
-      width: min(300px, 56vw);
+      width: min(310px, 56vw);
     }
-    #topRightHud {
+    #topRight {
       position: fixed;
       top: max(10px, env(safe-area-inset-top));
       right: max(10px, env(safe-area-inset-right));
       width: min(215px, 40vw);
       text-align: right;
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 5px;
     }
-    #bottomLeftHud {
+    #bottomLeft {
       position: fixed;
       bottom: max(10px, env(safe-area-inset-bottom));
       left: max(10px, env(safe-area-inset-left));
       display: flex;
       align-items: flex-end;
-      gap: 8px;
+      gap: 10px;
     }
-    #bottomRightHud {
+    #bottomRight {
       position: fixed;
       bottom: max(10px, env(safe-area-inset-bottom));
       right: max(10px, env(safe-area-inset-right));
@@ -139,21 +136,20 @@
       gap: 6px;
     }
 
-    .bar-track { width: 100%; height: 7px; background: rgba(15, 23, 42, 0.95); border-radius: 99px; overflow: hidden; }
-    .bar-fill { height: 100%; transition: width 0.15s ease; }
+    .bar-bg { width: 100%; height: 7px; background: #020617; border-radius: 99px; overflow: hidden; margin-top: 2px; }
+    .bar-val { height: 100%; transition: width 0.15s; }
 
     .btn {
       pointer-events: auto;
       cursor: pointer;
-      border: none;
+      border: 1px solid rgba(148, 163, 184, 0.3);
       border-radius: 10px;
-      padding: 7px 10px;
+      padding: 7px 11px;
       font-weight: 800;
       font-size: 12px;
       background: #1e293b;
       color: #f8fafc;
-      border: 1px solid rgba(148, 163, 184, 0.3);
-      touch-action: manipulation;
+      transition: transform 0.1s;
     }
     .btn:active { transform: scale(0.95); }
     .btn-gold { background: linear-gradient(135deg, #facc15, #eab308); color: #090d16; border: none; }
@@ -166,1784 +162,1355 @@
       left: 50%;
       top: 50%;
       transform: translate(-50%, -50%);
-      width: 24px;
-      height: 24px;
+      width: 22px;
+      height: 22px;
+      border: 2px solid rgba(250, 204, 21, 0.85);
+      border-radius: 50%;
       pointer-events: none;
       z-index: 12;
-      border: 2px solid rgba(250, 204, 21, 0.75);
-      border-radius: 50%;
-      box-shadow: 0 0 8px rgba(0, 0, 0, 0.7);
     }
     #crosshair::after {
       content: '';
       position: absolute;
-      left: 9px;
-      top: 9px;
+      left: 8px;
+      top: 8px;
       width: 2px;
       height: 2px;
       background: #fff;
       border-radius: 50%;
     }
 
-    #toastBox {
+    #lockBanner {
       position: fixed;
-      top: max(62px, calc(env(safe-area-inset-top) + 52px));
+      top: max(12px, env(safe-area-inset-top));
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(9, 13, 22, 0.95);
+      background: rgba(250, 204, 21, 0.95);
+      color: #090d16;
+      padding: 7px 14px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 900;
+      z-index: 25;
+      cursor: pointer;
+      pointer-events: auto;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+      white-space: nowrap;
+    }
+
+    #toast {
+      position: fixed;
+      top: 54px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(9, 13, 22, 0.94);
       border: 1px solid #38bdf8;
       color: #e0f2fe;
-      padding: 8px 14px;
-      border-radius: 12px;
-      font-weight: 800;
+      padding: 7px 14px;
+      border-radius: 10px;
       font-size: 12px;
-      z-index: 45;
-      pointer-events: none;
+      font-weight: 800;
+      z-index: 30;
       opacity: 0;
+      pointer-events: none;
       transition: opacity 0.2s;
       white-space: nowrap;
-      max-width: 92vw;
     }
-    #toastBox.show { opacity: 1; }
+    #toast.show { opacity: 1; }
 
-    #contextPrompt {
+    #contextMsg {
       position: fixed;
-      bottom: max(168px, calc(env(safe-area-inset-bottom) + 158px));
+      bottom: 155px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(15, 23, 42, 0.94);
-      border: 1px solid #34d399;
-      color: #a7f3d0;
+      background: rgba(5, 150, 105, 0.92);
+      color: #fff;
       padding: 7px 14px;
-      border-radius: 12px;
-      font-weight: 800;
+      border-radius: 10px;
       font-size: 12px;
-      z-index: 14;
+      font-weight: 900;
+      z-index: 15;
       pointer-events: none;
       white-space: nowrap;
     }
 
-    .modal-backdrop {
+    /* MOBİL DOKUNMATİK */
+    #touchUI { position: fixed; inset: 0; pointer-events: none; z-index: 14; }
+    #stickBase {
       position: fixed;
-      inset: 0;
-      background: rgba(3, 7, 18, 0.85);
-      -webkit-backdrop-filter: blur(8px);
-      backdrop-filter: blur(8px);
-      z-index: 60;
-      padding: 14px;
-    }
-    .modal-card {
-      background: #0f172a;
-      border: 1px solid rgba(148, 163, 184, 0.34);
-      border-radius: 18px;
-      padding: 18px;
-      width: 100%;
-      max-width: 540px;
-      max-height: 88dvh;
-      overflow-y: auto;
-      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.85);
-    }
-
-    /* DOKUNMATİK KONTROLLER */
-    #mobileControls { position: fixed; inset: 0; pointer-events: none; z-index: 13; }
-    #stickZone {
-      position: fixed;
-      bottom: max(18px, calc(env(safe-area-inset-bottom) + 8px));
-      left: max(136px, calc(env(safe-area-inset-left) + 128px));
-      width: 112px;
-      height: 112px;
+      bottom: max(18px, env(safe-area-inset-bottom));
+      left: max(145px, calc(env(safe-area-inset-left) + 135px));
+      width: 108px;
+      height: 108px;
       border-radius: 50%;
-      background: rgba(15, 23, 42, 0.62);
+      background: rgba(15, 23, 42, 0.65);
       border: 2px solid rgba(250, 204, 21, 0.45);
       pointer-events: auto;
       touch-action: none;
     }
-    #stickKnob {
+    #stickThumb {
       position: absolute;
-      left: 34px;
-      top: 34px;
-      width: 40px;
-      height: 40px;
+      left: 33px;
+      top: 33px;
+      width: 38px;
+      height: 38px;
       border-radius: 50%;
       background: #facc15;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6);
     }
-    #touchActions {
+    #touchLookZone {
       position: fixed;
-      bottom: max(74px, calc(env(safe-area-inset-bottom) + 64px));
-      right: max(12px, env(safe-area-inset-right));
+      top: 0;
+      right: 0;
+      width: 55vw;
+      height: 100dvh;
+      pointer-events: auto;
+      touch-action: none;
+      z-index: 9;
+    }
+    #touchBtns {
+      position: fixed;
+      bottom: 72px;
+      right: 12px;
       display: flex;
       flex-direction: column;
       gap: 8px;
       pointer-events: auto;
     }
-    .ios-action-btn {
-      width: 68px;
-      height: 52px;
-      border-radius: 16px;
-      font-weight: 900;
+    .touch-act {
+      width: 66px;
+      height: 50px;
+      border-radius: 14px;
       font-size: 13px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
-    }
-
-    @media (max-width: 640px) {
-      #minimapCanvas { width: 106px !important; height: 106px !important; }
-      #stickZone { left: max(124px, calc(env(safe-area-inset-left) + 118px)); width: 104px; height: 104px; }
-      #stickKnob { left: 30px; top: 30px; }
+      font-weight: 900;
     }
   </style>
 </head>
 <body>
-  <!-- 1. HİKAYE MODU YÜKLENİYOR EKRANI -->
-  <div id="loadingScreen">
-    <div style="display:flex;justify-content:space-between;align-items:center;">
-      <div>
-        <div style="font-size:11px;font-weight:900;color:#facc15;letter-spacing:2px;">LOS SANTOS 3D ENGINE</div>
-        <div style="font-size:20px;font-weight:900;color:#fff;">HİKAYE &amp; POLİS MODU YÜKLENİYOR</div>
-      </div>
-      <div id="loadPercentBadge" style="font-size:18px;font-weight:900;color:#38bdf8;">%0</div>
-    </div>
+  <canvas id="webglCanvas"></canvas>
+  <div id="crosshair"></div>
+  <div id="lockBanner" class="hidden">🖱️ Fareyle Serbest Bakış İçin Ekrana Tıkla (Çıkış: ESC)</div>
+  <div id="toast"></div>
+  <div id="contextMsg" class="hidden"></div>
 
-    <div class="load-art-grid">
-      <div id="artCard0" class="art-card active">
-        <div style="font-size:34px;margin-bottom:6px;">🕶️</div>
-        <div style="font-size:14px;font-weight:900;color:#4ade80;">FRANKLIN</div>
-        <div style="font-size:11px;color:#cbd5e1;margin-top:4px;">Usta Sürücü • Sokak Yarışları</div>
+  <!-- ANA MENÜ & KONTROL REHBERİ -->
+  <div id="startOverlay" class="overlay-screen flex-center">
+    <div class="menu-box">
+      <div style="text-align:center;">
+        <div style="font-size:11px;font-weight:900;color:#facc15;letter-spacing:2px;">THREE.JS GERÇEK 3D WEBGL MOTORU</div>
+        <h1 style="font-size:28px;font-weight:900;margin:4px 0;">LOS SANTOS 3D</h1>
+        <p id="engineStatus" style="font-size:12px;color:#38bdf8;font-weight:700;">3D Motor Yükleniyor...</p>
       </div>
-      <div id="artCard1" class="art-card">
-        <div style="font-size:34px;margin-bottom:6px;">💼</div>
-        <div style="font-size:14px;font-weight:900;color:#60a5fa;">MICHAEL</div>
-        <div style="font-size:11px;color:#cbd5e1;margin-top:4px;">Banka Soygunu &amp; Keskin Nişancı</div>
-      </div>
-      <div id="artCard2" class="art-card">
-        <div style="font-size:34px;margin-bottom:6px;">🚔</div>
-        <div style="font-size:14px;font-weight:900;color:#f87171;">LSPD POLİS</div>
-        <div style="font-size:11px;color:#cbd5e1;margin-top:4px;">Sirenli Devriye &amp; Suçlu Yakalama</div>
-      </div>
-    </div>
 
-    <div class="load-bar-wrap">
-      <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:#e2e8f0;margin-bottom:6px;">
-        <span id="loadTipText">İpucu: Ekranda sol tıkı basılı tutup sürükleyerek 360° yumuşak kamera kontrolü sağla.</span>
-        <span id="loadStageText">Harita oluşturuluyor...</span>
+      <div class="mode-grid">
+        <div class="mode-card">
+          <div style="font-size:28px;">🎬</div>
+          <h3 style="color:#facc15;margin:4px 0;">HİKAYE MODU</h3>
+          <p style="font-size:12px;color:#cbd5e1;margin-bottom:12px;">Franklin, Michael ve Trevor arasında geçiş yap, 8 görevi tamamla ve açık dünyada gez.</p>
+          <button id="playStoryBtn" type="button" class="btn btn-gold" style="width:100%;padding:11px;font-size:13px;">Hikaye Modu Başlat</button>
+        </div>
+        <div class="mode-card">
+          <div style="font-size:28px;">🚔</div>
+          <h3 style="color:#60a5fa;margin:4px 0;">POLİS DEVRİYESİ</h3>
+          <p style="font-size:12px;color:#cbd5e1;margin-bottom:12px;">LSPD memuru olarak sirenli polis aracıyla devriyeye çık, banka ve liman soyguncularını yakala.</p>
+          <button id="playPoliceBtn" type="button" class="btn btn-blue" style="width:100%;padding:11px;font-size:13px;">Polis Girişi Yap</button>
+        </div>
       </div>
-      <div class="load-track"><div id="loadFillBar" class="load-fill"></div></div>
+
+      <div class="controls-guide">
+        <div><span class="key-tag">FARE</span> Serbest 360° Kamera</div>
+        <div><span class="key-tag">W A S D</span> Yürü / Araç Sür</div>
+        <div><span class="key-tag">SOL TIK</span> Ateş Et</div>
+        <div><span class="key-tag">SPACE</span> Zıpla / El Freni</div>
+        <div><span class="key-tag">F</span> Arabaya Bin / İn</div>
+        <div><span class="key-tag">E</span> Görevi Başlat</div>
+        <div><span class="key-tag">Q</span> Silah Değiştir</div>
+        <div><span class="key-tag">H</span> Polis Sireni Aç/Kapa</div>
+      </div>
+
+      <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;">
+        <button id="gfxHighBtn" type="button" class="btn btn-green">✨ Grafik: Yüksek (Gölgeli)</button>
+        <button id="gfxFastBtn" type="button" class="btn">⚡ Grafik: Akıcı (60 FPS)</button>
+        <button id="toggleTouchMenuBtn" type="button" class="btn">📱 Mobil Tuşları Aç/Kapa</button>
+      </div>
     </div>
   </div>
 
-  <canvas id="gameCanvas"></canvas>
-  <div id="crosshair"></div>
-  <div id="toastBox"></div>
-  <div id="contextPrompt" class="hidden"></div>
-
-  <!-- ANA HUD -->
-  <div id="hudRoot" class="hidden">
-    <div id="topLeftHud" class="hud-panel">
+  <!-- OYUN İÇİ HUD -->
+  <div id="hud" class="hidden">
+    <div id="topLeft" class="panel">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
-        <span id="regionHeroLabel" style="font-size:10px;font-weight:900;color:#38bdf8;">HİKAYE MODU • FRANKLIN</span>
-        <span id="fpsBadge" style="font-size:10px;font-weight:800;color:#94a3b8;">60 FPS</span>
+        <span id="modeHeroText" style="font-size:11px;font-weight:900;color:#38bdf8;">HİKAYE • FRANKLIN</span>
+        <span id="fpsText" style="font-size:10px;font-weight:800;color:#94a3b8;">60 FPS</span>
       </div>
 
-      <div id="storyCharSwitch" style="display:flex;gap:4px;margin-bottom:6px;">
-        <button id="heroBtn0" type="button" class="btn" style="flex:1;padding:4px;font-size:11px;">Franklin</button>
-        <button id="heroBtn1" type="button" class="btn" style="flex:1;padding:4px;font-size:11px;">Michael</button>
-        <button id="heroBtn2" type="button" class="btn" style="flex:1;padding:4px;font-size:11px;">Trevor</button>
+      <div id="heroSwitchRow" style="display:flex;gap:4px;margin-bottom:6px;">
+        <button id="char0Btn" type="button" class="btn" style="flex:1;padding:4px;font-size:11px;">1. Franklin</button>
+        <button id="char1Btn" type="button" class="btn" style="flex:1;padding:4px;font-size:11px;">2. Michael</button>
+        <button id="char2Btn" type="button" class="btn" style="flex:1;padding:4px;font-size:11px;">3. Trevor</button>
       </div>
 
       <div style="background:rgba(2,6,23,0.75);border:1px solid rgba(250,204,21,0.35);border-radius:10px;padding:6px 8px;">
         <div style="display:flex;justify-content:space-between;font-size:10px;font-weight:900;color:#facc15;">
-          <span id="missionCounter">HİKAYE 1/8</span>
-          <span id="missionZoneTag">FIB ÖNÜ</span>
+          <span id="missionStep">GÖREV 1/8</span>
+          <span id="missionDist">Mesafe: -- m</span>
         </div>
-        <div id="missionTitle" style="font-size:12px;font-weight:900;color:#fff;margin-top:1px;">FIB Baskını</div>
-        <div id="missionDesc" style="font-size:10px;color:#cbd5e1;margin-top:2px;line-height:1.3;">Sarı noktaya gidip Görev Al butonuna bas.</div>
-        <div id="missionBadge" style="margin-top:3px;font-size:10px;font-weight:800;color:#34d399;">Durum: Hazır</div>
+        <div id="missionName" style="font-size:12px;font-weight:900;margin-top:1px;">FIB Baskını</div>
+        <div id="missionInfo" style="font-size:10px;color:#cbd5e1;margin-top:2px;">Sarı ışık sütununa gidip [E] tuşuna bas.</div>
       </div>
 
       <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;">
-        <button id="tpCityBtn" type="button" class="btn" style="font-size:10px;padding:4px 6px;">🏙️ Merkez</button>
-        <button id="tpPoliceBtn" type="button" class="btn btn-blue" style="font-size:10px;padding:4px 6px;">🚔 Karakol</button>
-        <button id="tpVillaBtn" type="button" class="btn" style="font-size:10px;padding:4px 6px;">🏡 Villa</button>
-        <button id="tpDesertBtn" type="button" class="btn" style="font-size:10px;padding:4px 6px;">🏜️ Çöl</button>
-        <button id="tpMarinaBtn" type="button" class="btn" style="font-size:10px;padding:4px 6px;">🚤 Marina</button>
+        <button id="tpCenter" type="button" class="btn" style="font-size:10px;padding:4px 6px;">🏙️ Merkez</button>
+        <button id="tpLspd" type="button" class="btn btn-blue" style="font-size:10px;padding:4px 6px;">🚔 Karakol</button>
+        <button id="tpBeach" type="button" class="btn" style="font-size:10px;padding:4px 6px;">🏖️ Sahil</button>
+        <button id="tpHills" type="button" class="btn" style="font-size:10px;padding:4px 6px;">⛰️ Vinewood</button>
       </div>
     </div>
 
-    <div id="topRightHud" class="hud-panel">
-      <div id="cashDisplay" style="font-size:18px;font-weight:900;color:#34d399;">$25,000</div>
-      <div id="wantedStars" style="font-size:14px;letter-spacing:1px;">
-        <span data-star="1">★</span><span data-star="2">★</span><span data-star="3">★</span><span data-star="4">★</span><span data-star="5">★</span>
+    <div id="topRight" class="panel">
+      <div id="moneyText" style="font-size:18px;font-weight:900;color:#34d399;">$25,000</div>
+      <div id="starsRow" style="font-size:14px;letter-spacing:1px;margin:2px 0;">
+        <span data-s="1">★</span><span data-s="2">★</span><span data-s="3">★</span><span data-s="4">★</span><span data-s="5">★</span>
       </div>
-      <div style="width:100%;">
-        <div style="display:flex;justify-content:space-between;font-size:10px;font-weight:800;margin-bottom:2px;">
-          <span style="color:#4ade80;">CAN</span><span id="hpText">100</span>
-        </div>
-        <div class="bar-track"><div id="hpBar" class="bar-fill" style="width:100%;background:#22c55e;"></div></div>
+      <div style="font-size:10px;font-weight:800;display:flex;justify-content:space-between;">
+        <span style="color:#4ade80;">CAN</span><span id="hpVal">100</span>
       </div>
-      <div style="width:100%;">
-        <div style="display:flex;justify-content:space-between;font-size:10px;font-weight:800;margin-bottom:2px;">
-          <span style="color:#38bdf8;">ZIRH</span><span id="armorText">100</span>
-        </div>
-        <div class="bar-track"><div id="armorBar" class="bar-fill" style="width:100%;background:#0ea5e9;"></div></div>
+      <div class="bar-bg"><div id="hpFill" class="bar-val" style="width:100%;background:#22c55e;"></div></div>
+
+      <div style="font-size:10px;font-weight:800;display:flex;justify-content:space-between;margin-top:4px;">
+        <span style="color:#38bdf8;">ZIRH</span><span id="armorVal">100</span>
       </div>
-      <div style="width:100%;display:flex;justify-content:space-between;align-items:center;margin-top:2px;">
-        <span id="weaponLabel" style="font-size:11px;font-weight:900;color:#fde047;">Pistol .50</span>
-        <button id="cycleWeaponBtn" type="button" class="btn" style="padding:4px 7px;font-size:10px;">Silah [Q]</button>
+      <div class="bar-bg"><div id="armorFill" class="bar-val" style="width:100%;background:#0ea5e9;"></div></div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;">
+        <span id="weaponText" style="font-size:11px;font-weight:900;color:#fde047;">Pistol .50</span>
+        <button id="nextWeaponBtn" type="button" class="btn" style="padding:4px 7px;font-size:10px;">Silah [Q]</button>
       </div>
-      <div style="display:flex;gap:4px;width:100%;margin-top:2px;">
-        <button id="mapOpenBtn" type="button" class="btn btn-gold" style="flex:1;padding:5px;font-size:11px;">🗺️ Harita</button>
-        <button id="settingsOpenBtn" type="button" class="btn" style="padding:5px 8px;font-size:11px;">⚙️</button>
+
+      <div style="display:flex;gap:4px;margin-top:5px;">
+        <button id="openMenuBtn" type="button" class="btn btn-gold" style="flex:1;padding:5px;font-size:11px;">☰ Menü &amp; Tuşlar</button>
+        <button id="freeCamBtn" type="button" class="btn" style="padding:5px 7px;font-size:11px;">🖱️ Kamera</button>
       </div>
     </div>
 
-    <div id="bottomLeftHud">
-      <div class="hud-panel" style="padding:5px;border-radius:14px;">
-        <canvas id="minimapCanvas" width="128" height="128" style="border-radius:10px;display:block;"></canvas>
+    <div id="bottomLeft">
+      <div class="panel" style="padding:4px;">
+        <canvas id="radarCanvas" width="124" height="124" style="border-radius:10px;display:block;"></canvas>
       </div>
     </div>
 
-    <div id="bottomRightHud">
-      <div id="vehicleHud" class="hud-panel hidden" style="min-width:175px;text-align:right;">
-        <div id="vehicleName" style="font-size:11px;font-weight:900;color:#facc15;">Spor Araba</div>
-        <div id="vehicleSpeed" style="font-size:17px;font-weight:900;color:#fff;">0 KM/S</div>
-        <div id="vehicleDamage" style="font-size:10px;font-weight:800;color:#fb7185;">Deformasyon: %0</div>
+    <div id="bottomRight">
+      <div id="carPanel" class="panel hidden" style="text-align:right;min-width:165px;">
+        <div id="carTitle" style="font-size:11px;font-weight:900;color:#facc15;">Spor Araba</div>
+        <div id="carSpeed" style="font-size:17px;font-weight:900;">0 KM/S</div>
       </div>
-      <div class="hud-panel" style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;">
-        <button id="sirenBtn" type="button" class="btn btn-blue hidden">🚨 Siren [H]</button>
-        <button id="interactBtn" type="button" class="btn btn-green">Görev [E]</button>
-        <button id="vehicleBtn" type="button" class="btn btn-gold">Araba [F]</button>
-        <button id="saveBtn" type="button" class="btn">💾</button>
-        <button id="loadBtn" type="button" class="btn">📂</button>
+      <div class="panel" style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;">
+        <button id="sirenToggleBtn" type="button" class="btn btn-blue hidden">🚨 Siren [H]</button>
+        <button id="missionActBtn" type="button" class="btn btn-green">Görev [E]</button>
+        <button id="carActBtn" type="button" class="btn btn-gold">Araba [F]</button>
       </div>
     </div>
   </div>
 
-  <!-- MOBİL / iOS DOKUNMATİK KONTROLLER -->
-  <div id="mobileControls" class="hidden">
-    <div id="stickZone"><div id="stickKnob"></div></div>
-    <div id="touchActions">
-      <button id="touchJumpBtn" type="button" class="btn ios-action-btn">⬆️ Zıpla</button>
-      <button id="touchFireBtn" type="button" class="btn btn-red ios-action-btn">🔥 ATEŞ</button>
+  <!-- DOKUNMATİK KONTROLLER -->
+  <div id="touchUI" class="hidden">
+    <div id="touchLookZone"></div>
+    <div id="stickBase"><div id="stickThumb"></div></div>
+    <div id="touchBtns">
+      <button id="mJumpBtn" type="button" class="btn touch-act">⬆️ Zıpla</button>
+      <button id="mFireBtn" type="button" class="btn btn-red touch-act">🔥 ATEŞ</button>
     </div>
   </div>
 
-  <!-- MOD SEÇİM EKRANI (HİKAYE MODU & POLİS GİRİŞİ) -->
-  <div id="startModal" class="modal-backdrop hidden">
-    <div class="modal-card" style="text-align:center;">
-      <div style="font-size:11px;font-weight:900;color:#facc15;letter-spacing:2px;">OYUN MODU &amp; GİRİŞ SEÇİMİ</div>
-      <h1 style="font-size:26px;font-weight:900;color:#fff;margin:6px 0;">LOS SANTOS 3D</h1>
-      <p style="font-size:12px;color:#cbd5e1;line-height:1.45;margin-bottom:14px;">
-        Oynamak istediğin modu seç. Ekranda <strong>sol tıkı (veya parmağını) basılı tutup sürükleyerek</strong> kamerayı yumuşakça 360° çevirebilirsin.
-      </p>
-
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
-        <div style="background:rgba(2,6,23,0.7);border:1px solid rgba(250,204,21,0.4);border-radius:14px;padding:12px;">
-          <div style="font-size:26px;">🎬</div>
-          <div style="font-size:14px;font-weight:900;color:#facc15;margin:4px 0;">HİKAYE MODU</div>
-          <div style="font-size:11px;color:#94a3b8;margin-bottom:10px;">Franklin, Michael ve Trevor ile 8 görevlik açık dünya hikayesi.</div>
-          <button id="startStoryBtn" type="button" class="btn btn-gold" style="width:100%;padding:11px;font-size:13px;">Hikaye Modu Oyna</button>
-        </div>
-
-        <div style="background:rgba(2,6,23,0.7);border:1px solid rgba(59,130,246,0.5);border-radius:14px;padding:12px;">
-          <div style="font-size:26px;">🚔</div>
-          <div style="font-size:14px;font-weight:900;color:#60a5fa;margin:4px 0;">POLİS GİRİŞİ</div>
-          <div style="font-size:11px;color:#94a3b8;margin-bottom:10px;">LSPD Memuru olarak sirenli polis aracıyla devriye at, suçluları yakala.</div>
-          <button id="startPoliceBtn" type="button" class="btn btn-blue" style="width:100%;padding:11px;font-size:13px;">Polis Girişi Yap</button>
-        </div>
-      </div>
-
-      <div style="display:flex;justify-content:center;gap:8px;align-items:center;">
-        <span style="font-size:11px;color:#94a3b8;">Cihaz Kontrolü:</span>
-        <button id="preSelectAutoBtn" type="button" class="btn btn-green" style="font-size:11px;padding:5px 9px;">Otomatik (PC + iOS)</button>
-        <button id="preSelectTouchBtn" type="button" class="btn" style="font-size:11px;padding:5px 9px;">Dokunmatik Tuşları Göster</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- BÜYÜK HARİTA MODALI -->
-  <div id="mapModal" class="modal-backdrop hidden">
-    <div class="modal-card" style="max-width:680px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-        <h2 style="font-size:15px;font-weight:900;color:#facc15;">🗺️ Los Santos Haritası (Tıkla = GPS Rota)</h2>
-        <div style="display:flex;gap:5px;">
-          <button id="zoomInBtn" type="button" class="btn">+</button>
-          <button id="zoomOutBtn" type="button" class="btn">-</button>
-          <button id="centerMapBtn" type="button" class="btn">Konum</button>
-          <button id="closeMapBtn" type="button" class="btn btn-red">Kapat</button>
-        </div>
-      </div>
-      <canvas id="bigMapCanvas" width="640" height="380" style="width:100%;border-radius:12px;border:1px solid #334155;touch-action:none;"></canvas>
-    </div>
-  </div>
-
-  <!-- AYARLAR & MOD DEĞİŞTİRME MODALI -->
-  <div id="settingsModal" class="modal-backdrop hidden">
-    <div class="modal-card">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-        <h2 style="font-size:16px;font-weight:900;color:#38bdf8;">⚙️ İmleç, Mod &amp; Sistem Ayarları</h2>
-        <button id="closeSettingsBtn" type="button" class="btn btn-red">Kapat</button>
-      </div>
-
-      <div style="display:flex;flex-direction:column;gap:12px;">
-        <div>
-          <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;margin-bottom:4px;">
-            <span>Sol Tık / Dokunmatik Kamera Hassasiyeti</span><span id="sensLabel">%85</span>
-          </div>
-          <input id="sensSlider" type="range" min="30" max="200" value="85" style="width:100%;" />
-        </div>
-
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <span style="font-size:12px;font-weight:800;">Aktif Oyun Modu</span>
-          <div style="display:flex;gap:6px;">
-            <button id="switchToStoryBtn" type="button" class="btn btn-gold">🎬 Hikaye Modu</button>
-            <button id="switchToPoliceBtn" type="button" class="btn btn-blue">🚔 Polis Modu</button>
-          </div>
-        </div>
-
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <span style="font-size:12px;font-weight:800;">Dokunmatik Sanal Tuşlar</span>
-          <div style="display:flex;gap:6px;">
-            <button id="modeTouchBtn" type="button" class="btn">📱 Açık</button>
-            <button id="modePcBtn" type="button" class="btn">🖥️ Kapalı</button>
-          </div>
-        </div>
-
-        <div style="border-top:1px solid #334155;padding-top:10px;">
-          <div style="font-size:12px;font-weight:800;color:#facc15;margin-bottom:6px;">🎮 Hile (HESOYAM, AEZAKMI, TURTLE, ROCKETMAN)</div>
-          <div style="display:flex;gap:6px;">
-            <input id="cheatInput" type="text" placeholder="Kod yaz..." style="flex:1;background:#020617;border:1px solid #475569;color:#fff;padding:8px 10px;border-radius:8px;font-size:16px;font-weight:800;" />
-            <button id="applyCheatBtn" type="button" class="btn btn-gold">Uygula</button>
-          </div>
-        </div>
-
-        <button id="resetGameBtn" type="button" class="btn btn-red" style="width:100%;padding:10px;">↻ Ana Menüye Dön / Sıfırla</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- GÖREV SONU MODALI -->
-  <div id="outcomeModal" class="modal-backdrop hidden">
-    <div class="modal-card" style="text-align:center;">
-      <h2 id="outcomeTitle" style="font-size:22px;font-weight:900;color:#34d399;">GÖREV BAŞARILI</h2>
-      <p id="outcomeDesc" style="font-size:14px;color:#e2e8f0;margin:10px 0 16px;"></p>
-      <button id="outcomeNextBtn" type="button" class="btn btn-gold" style="padding:12px 24px;font-size:15px;">Devam Et</button>
-    </div>
-  </div>
-
+  <!-- THREE.JS CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script>
     (function () {
-      function boot() {
-        const canvas = document.getElementById('gameCanvas');
-        const ctx = canvas.getContext('2d');
-        const STORAGE_KEY = 'ls3d_story_police_v1';
-        const isTouchDevice = /iPad|iPhone|iPod|Android/.test(navigator.userAgent) || ('ontouchstart' in window && window.innerWidth <= 1024);
+      const statusEl = document.getElementById('engineStatus');
+      if (typeof THREE === 'undefined') {
+        statusEl.textContent = 'Hata: Three.js yüklenemedi. İnternet bağlantını kontrol edip sayfayı yenile.';
+        statusEl.style.color = '#f87171';
+        return;
+      }
+      statusEl.textContent = '3D WebGL Motoru Hazır • Mod Seç ve Oyna!';
+      statusEl.style.color = '#4ade80';
 
-        document.addEventListener('gesturestart', function (e) { e.preventDefault(); }, { passive: false });
+      const canvas = document.getElementById('webglCanvas');
+      const isTouch = /iPad|iPhone|iPod|Android/.test(navigator.userAgent) || ('ontouchstart' in window && window.innerWidth <= 1024);
 
-        const CHARACTERS = [
-          { id: 'franklin', name: 'Franklin', shirt: '#16a34a', pants: '#1e293b', skin: '#8d5524', hair: '#090d16' },
-          { id: 'michael', name: 'Michael', shirt: '#1d4ed8', pants: '#0f172a', skin: '#e0ac69', hair: '#475569' },
-          { id: 'trevor', name: 'Trevor', shirt: '#e2e8f0', pants: '#3f6212', skin: '#d99b72', hair: '#57534e' },
-          { id: 'police', name: 'Memur LSPD', shirt: '#1e3a8a', pants: '#0f172a', skin: '#e0ac69', hair: '#1e293b' }
-        ];
+      const state = {
+        started: false,
+        mode: 'story',
+        touchUI: isTouch,
+        highGfx: true,
+        heroIdx: 0,
+        cash: 25000,
+        hp: 100,
+        armor: 100,
+        stars: 0,
+        sirenOn: false,
+        weaponIdx: 1,
+        fireCd: 0,
+        enemyCd: 0,
+        missionIdx: 0,
+        missionActive: false,
+        drivenCar: null,
+        camYaw: 0,
+        camPitch: 0.28,
+        playerPos: new THREE.Vector3(0, 0, 75),
+        playerVelY: 0,
+        onGround: true,
+        walkTime: 0,
+        keys: {},
+        stick: { id: null, dx: 0, dy: 0 },
+        lookTouch: { id: null, x: 0, y: 0 },
+        dragMouse: { active: false, x: 0, y: 0 },
+        colliders: [],
+        cars: [],
+        peds: [],
+        enemies: [],
+        bullets: [],
+        policeCars: []
+      };
 
-        const ARSENAL = [
-          { name: 'Jop / Yumruk', damage: 40, range: 4.5, speed: 0, cooldown: 0.32 },
-          { name: 'Pistol .50', damage: 45, range: 135, speed: 195, cooldown: 0.22 },
-          { name: 'Carbine Tüfek', damage: 35, range: 180, speed: 255, cooldown: 0.11 },
-          { name: 'Pompalı Tüfek', damage: 95, range: 65, speed: 175, cooldown: 0.55 },
-          { name: 'RPG Roketatar', damage: 220, range: 220, speed: 150, cooldown: 0.95 }
-        ];
+      const HEROES = [
+        { name: 'Franklin', shirt: 0x16a34a, pants: 0x1e293b, skin: 0x8d5524 },
+        { name: 'Michael', shirt: 0x2563eb, pants: 0x0f172a, skin: 0xe0ac69 },
+        { name: 'Trevor', shirt: 0xe2e8f0, pants: 0x3f6212, skin: 0xd99b72 },
+        { name: 'Memur LSPD', shirt: 0x1e3a8a, pants: 0x0f172a, skin: 0xe0ac69 }
+      ];
 
-        const STORY_MISSIONS = [
-          { title: 'Görev 1: FIB Baskını', zoneTag: 'FIB ÖNÜ', startX: 0, startZ: 45, enemyX: 0, enemyZ: -25, count: 3, reward: 5000, desc: 'FIB binası önündeki 3 ajanı etkisiz hale getir.' },
-          { title: 'Görev 2: Liman Sevkiyatı', zoneTag: 'GÜNEY LİMAN', startX: 150, startZ: 300, enemyX: 150, enemyZ: 380, count: 4, reward: 7500, desc: 'Liman deposundaki 4 çete üyesini temizle.' },
-          { title: 'Görev 3: Chop Kurtarma', zoneTag: 'GROVE PARK', startX: -150, startZ: 280, enemyX: -150, enemyZ: 345, count: 3, reward: 8500, desc: 'Parktaki 3 haydutu indir.' },
-          { title: 'Görev 4: Vinewood Hesaplaşması', zoneTag: 'VINEWOOD', startX: -150, startZ: -150, enemyX: -150, enemyZ: -230, count: 5, reward: 11000, desc: 'Dağ eteklerindeki 5 korumayı yok et.' },
-          { title: 'Görev 5: Çöl Karteli', zoneTag: 'SANDY SHORES', startX: -140, startZ: -960, enemyX: -140, enemyZ: -1040, count: 5, reward: 14000, desc: 'Çöl karargahındaki 5 kartel üyesini temizle.' },
-          { title: 'Görev 6: Merkez Bankası', zoneTag: 'DOWNTOWN', startX: 150, startZ: 0, enemyX: 150, enemyZ: -70, count: 6, reward: 20000, desc: 'Banka çevresindeki 6 güvenlik birimini alt et.' },
-          { title: 'Görev 7: Askeri Sızma', zoneTag: 'FORT ZANCUDO', startX: 260, startZ: -1150, enemyX: 310, enemyZ: -1240, count: 6, reward: 25000, desc: 'Üs girişindeki 6 muhafızı etkisiz hale getir.' },
-          { title: 'Görev 8: Büyük Final', zoneTag: 'GÖZETLEME KULESİ', startX: 360, startZ: -220, enemyX: 410, enemyZ: -260, count: 8, reward: 50000, desc: 'Son baskın ekibindeki 8 hedefi temizle!' }
-        ];
+      const WEAPONS = [
+        { name: 'Jop / Yumruk', dmg: 45, range: 5, speed: 0, cd: 0.3 },
+        { name: 'Pistol .50', dmg: 45, range: 150, speed: 190, cd: 0.22 },
+        { name: 'Carbine Tüfek', dmg: 35, range: 200, speed: 250, cd: 0.11 },
+        { name: 'Pompalı Tüfek', dmg: 100, range: 70, speed: 170, cd: 0.55 },
+        { name: 'RPG Roketatar', dmg: 250, range: 240, speed: 145, cd: 0.9 }
+      ];
 
-        const POLICE_MISSIONS = [
-          { title: 'Devriye 1: Merkez Bankası Soygunu', zoneTag: 'LSPD ÇAĞRI', startX: 150, startZ: 45, enemyX: 150, enemyZ: -25, count: 4, reward: 6000, desc: 'Banka önündeki 4 silahlı soyguncuyu yakala.' },
-          { title: 'Devriye 2: Liman Kaçakçıları', zoneTag: 'LSPD ÇAĞRI', startX: 150, startZ: 280, enemyX: 150, enemyZ: 365, count: 5, reward: 9000, desc: 'Limandaki 5 kaçakçıyı etkisiz hale getir.' },
-          { title: 'Devriye 3: Çöl Çetesi Baskını', zoneTag: 'LSPD ÇAĞRI', startX: -140, startZ: -950, enemyX: -140, enemyZ: -1030, count: 6, reward: 15000, desc: 'Çöldeki 6 firari çete üyesini durdur.' }
-        ];
+      const STORY_MISSIONS = [
+        { name: 'FIB Baskını', start: [0, 45], enemy: [0, -25], count: 3, reward: 5000, desc: 'FIB önündeki 3 ajanı etkisiz hale getir.' },
+        { name: 'Liman Operasyonu', start: [150, 260], enemy: [150, 340], count: 4, reward: 8000, desc: 'Güney limanındaki 4 çete üyesini temizle.' },
+        { name: 'Grove Park Baskını', start: [-150, 240], enemy: [-150, 310], count: 4, reward: 10000, desc: 'Mahalledeki 4 haydutu indir.' },
+        { name: 'Vinewood Tepesi', start: [-150, -140], enemy: [-150, -220], count: 5, reward: 14000, desc: 'Tepedeki 5 korumayı yok et.' },
+        { name: 'Merkez Bankası', start: [150, 0], enemy: [150, -75], count: 6, reward: 22000, desc: 'Banka önündeki 6 güvenlik birimini alt et.' },
+        { name: 'Büyük Final', start: [0, -150], enemy: [0, -240], count: 7, reward: 50000, desc: 'Son baskın ekibindeki 7 hedefi temizle!' }
+      ];
 
-        const STREET_X = [-300, -150, 0, 150, 300];
-        const STREET_Z = [-150, 0, 150, 300, 450];
-        const LANE_HALF = 11;
-        const WORLD_LIMIT = 1580;
+      const POLICE_MISSIONS = [
+        { name: 'Banka Soygunu Müdahalesi', start: [150, 40], enemy: [150, -35], count: 4, reward: 7000, desc: 'Banka önündeki 4 silahlı soyguncuyu yakala.' },
+        { name: 'Sahil Kaçakçıları', start: [0, 360], enemy: [0, 430], count: 5, reward: 10000, desc: 'Sahildeki 5 kaçakçıyı etkisiz hale getir.' },
+        { name: 'Merkez Çete Çatışması', start: [-150, 0], enemy: [-150, -75], count: 6, reward: 15000, desc: 'Merkezdeki 6 silahlı şüpheliyi durdur.' }
+      ];
 
-        const state = {
-          started: false,
-          gameMode: 'story',
-          touchMode: isTouchDevice,
-          ultraGfx: true,
-          modalOpen: false,
-          elapsed: 0,
-          heroIdx: 0,
-          cash: 25000,
-          hp: 100,
-          armor: 100,
-          stars: 0,
-          sirenOn: false,
-          weaponIdx: 1,
-          fireCooldown: 0,
-          enemyCooldown: 0,
-          missionIdx: 0,
-          missionActive: false,
-          drivenVehicle: null,
-          routeTarget: null,
-          keys: {},
-          player: {
-            x: 0, y: 0, z: 75, vy: 0,
-            rotY: 0, targetRotY: 0,
-            pitch: 0.14, targetPitch: 0.14,
-            walkPhase: 0, moving: false, onGround: true
-          },
-          dragLook: { active: false, pointerId: null, lastX: 0, lastY: 0 },
-          stick: { id: null, dx: 0, dy: 0 },
-          sens: 0.85,
-          mapCam: { cx: 0, cz: 0, zoom: 0.22, dragging: false, lastX: 0, lastY: 0, moved: false },
-          buildings: [],
-          mountains: [],
-          trees: [],
-          vehicles: [],
-          pedestrians: [],
-          enemies: [],
-          policeUnits: [],
-          bullets: [],
-          particles: []
-        };
+      // THREE.JS SAHNE & RENDERER
+      const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, powerPreference: 'high-performance' });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.15;
 
-        const AudioFX = {
-          ctx: null,
-          init: function () {
-            try {
-              if (!this.ctx) {
-                const AC = window.AudioContext || window.webkitAudioContext;
-                if (AC) this.ctx = new AC();
-              }
-              if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
-            } catch (e) {}
-          },
-          shoot: function (type) {
-            this.init();
-            if (!this.ctx) return;
-            try {
-              const now = this.ctx.currentTime;
-              const osc = this.ctx.createOscillator();
-              const gain = this.ctx.createGain();
-              osc.type = type === 4 ? 'sawtooth' : 'triangle';
-              osc.frequency.setValueAtTime(type === 0 ? 140 : (type === 4 ? 110 : 320), now);
-              osc.frequency.exponentialRampToValueAtTime(35, now + 0.14);
-              gain.gain.setValueAtTime(0.15, now);
-              gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
-              osc.connect(gain); gain.connect(this.ctx.destination);
-              osc.start(now); osc.stop(now + 0.16);
-            } catch (e) {}
-          },
-          crash: function () {
-            this.init();
-            if (!this.ctx) return;
-            try {
-              const now = this.ctx.currentTime;
-              const osc = this.ctx.createOscillator();
-              const gain = this.ctx.createGain();
-              osc.type = 'sawtooth';
-              osc.frequency.setValueAtTime(95, now);
-              osc.frequency.exponentialRampToValueAtTime(24, now + 0.24);
-              gain.gain.setValueAtTime(0.18, now);
-              gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
-              osc.connect(gain); gain.connect(this.ctx.destination);
-              osc.start(now); osc.stop(now + 0.26);
-            } catch (e) {}
-          }
-        };
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x38bdf8);
+      scene.fog = new THREE.FogExp2(0x7dd3fc, 0.0014);
 
-        function runLoadingScreen() {
-          const tips = [
-            'İpucu: Ekranda sol tıkı basılı tutup sürükleyerek 360° yumuşak kamera kontrolü sağla.',
-            'İpucu: Polis Girişi modunda [H] tuşuyla sirenleri açıp devriyeye çıkabilirsin.',
-            'İpucu: Hikaye Modunda Franklin, Michael ve Trevor arasında istediğin an geçiş yap.'
-          ];
-          let pct = 0;
-          const fill = document.getElementById('loadFillBar');
-          const badge = document.getElementById('loadPercentBadge');
-          const stage = document.getElementById('loadStageText');
-          const tipEl = document.getElementById('loadTipText');
+      const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.3, 1200);
 
-          const timer = setInterval(function () {
-            pct += 6;
-            if (pct > 100) pct = 100;
-            fill.style.width = pct + '%';
-            badge.textContent = '%' + pct;
+      // IŞIKLANDIRMA
+      const hemiLight = new THREE.HemisphereLight(0xe0f2fe, 0x334155, 0.85);
+      scene.add(hemiLight);
 
-            const cardIdx = Math.min(2, Math.floor(pct / 34));
-            for (let i = 0; i < 3; i++) {
-              document.getElementById('artCard' + i).classList.toggle('active', i === cardIdx);
-            }
-            tipEl.textContent = tips[cardIdx];
+      const sunLight = new THREE.DirectionalLight(0xfffbeb, 1.35);
+      sunLight.position.set(180, 280, 160);
+      sunLight.castShadow = true;
+      sunLight.shadow.mapSize.width = 2048;
+      sunLight.shadow.mapSize.height = 2048;
+      sunLight.shadow.camera.near = 10;
+      sunLight.shadow.camera.far = 850;
+      const d = 260;
+      sunLight.shadow.camera.left = -d;
+      sunLight.shadow.camera.right = d;
+      sunLight.shadow.camera.top = d;
+      sunLight.shadow.camera.bottom = -d;
+      scene.add(sunLight);
 
-            if (pct < 40) stage.textContent = '3D Şehir dokuları hazırlanıyor...';
-            else if (pct < 80) stage.textContent = 'LSPD Polis birimleri & görevler yükleniyor...';
-            else stage.textContent = 'Hikaye Modu hazır!';
-
-            if (pct >= 100) {
-              clearInterval(timer);
-              setTimeout(function () {
-                document.getElementById('loadingScreen').classList.add('hidden');
-                const sm = document.getElementById('startModal');
-                sm.classList.remove('hidden');
-                sm.classList.add('flex-center');
-              }, 260);
-            }
-          }, 55);
+      // PROSEDÜREL ASFALT VE CAM DOKULARI
+      function makeRoadTex() {
+        const c = document.createElement('canvas');
+        c.width = 256; c.height = 256;
+        const g = c.getContext('2d');
+        g.fillStyle = '#1e293b';
+        g.fillRect(0, 0, 256, 256);
+        g.fillStyle = '#334155';
+        for (let i = 0; i < 600; i++) {
+          g.fillRect(Math.random() * 256, Math.random() * 256, 2, 2);
         }
-
-        function showToast(msg) {
-          const el = document.getElementById('toastBox');
-          if (!el) return;
-          el.textContent = msg;
-          el.classList.add('show');
-          clearTimeout(el._t);
-          el._t = setTimeout(function () { el.classList.remove('show'); }, 2400);
-        }
-
-        function resizeCanvas() {
-          const dpr = Math.min(window.devicePixelRatio || 1, 2);
-          canvas.width = Math.max(1, Math.floor(window.innerWidth * dpr));
-          canvas.height = Math.max(1, Math.floor(window.innerHeight * dpr));
-        }
-
-        function getGroundY(x, z) {
-          if (z > 730) return -0.7;
-          if (z < -230 && z > -900) return Math.max(0, Math.sin(x * 0.008) * Math.cos(z * 0.008) * 14);
-          if (x > 160 && x < 560 && z < -1180 && z > -1580) return 12;
-          return 0;
-        }
-
-        function isRoad(x, z, pad) {
-          const p = pad || 0;
-          for (let i = 0; i < STREET_X.length; i++) {
-            if (Math.abs(x - STREET_X[i]) < LANE_HALF + p && z > -180 && z < 520) return true;
-          }
-          for (let j = 0; j < STREET_Z.length; j++) {
-            if (Math.abs(z - STREET_Z[j]) < LANE_HALF + p && x > -340 && x < 340) return true;
-          }
-          return false;
-        }
-
-        function buildWorld() {
-          state.buildings = [];
-          state.mountains = [];
-          state.trees = [];
-          state.vehicles = [];
-          state.pedestrians = [];
-          state.policeUnits = [];
-
-          const wallPalettes = [
-            ['#334155', '#64748b', '#38bdf8'],
-            ['#475569', '#94a3b8', '#facc15'],
-            ['#1e293b', '#475569', '#34d399'],
-            ['#57534e', '#78716c', '#fb923c'],
-            ['#312e81', '#4338ca', '#818cf8']
-          ];
-
-          let idx = 0;
-          for (let gx = -225; gx <= 225; gx += 150) {
-            for (let gz = -75; gz <= 375; gz += 150) {
-              if (gx === 0 && gz === 75) continue;
-              const pal = wallPalettes[idx % wallPalettes.length];
-              const h = (idx % 3 === 0) ? (68 + (idx % 4) * 24) : (26 + (idx % 3) * 14);
-              const isPrecinct = (gx === -75 && gz === 75);
-              state.buildings.push({
-                x: gx - 28, z: gz - 24, w: 44, d: 42, h: isPrecinct ? 34 : h,
-                wall: isPrecinct ? '#1e3a8a' : pal[0],
-                top: isPrecinct ? '#3b82f6' : pal[1],
-                accent: isPrecinct ? '#ef4444' : pal[2],
-                name: idx === 0 ? 'FIB MERKEZ' : (isPrecinct ? 'LSPD KARAKOLU' : (idx === 5 ? 'MAZE BANK' : null))
-              });
-              state.buildings.push({
-                x: gx + 28, z: gz + 24, w: 42, d: 40, h: 24 + ((idx + 1) % 4) * 16,
-                wall: pal[1], top: pal[0], accent: pal[2], name: null
-              });
-              idx++;
-            }
-          }
-
-          state.mountains = [
-            { x: -340, z: -480, r: 170, h: 145 },
-            { x: -90, z: -560, r: 210, h: 195 },
-            { x: 220, z: -520, r: 185, h: 165 },
-            { x: 460, z: -440, r: 155, h: 130 }
-          ];
-
-          for (let t = 0; t < 85; t++) {
-            const tx = (Math.sin(t * 19.3) * 0.5) * 950;
-            const tz = -180 + (Math.cos(t * 7.7) * 0.5 + 0.5) * 860;
-            if (!isRoad(tx, tz, 8)) {
-              let blocked = false;
-              for (let b = 0; b < state.buildings.length; b++) {
-                const bd = state.buildings[b];
-                if (Math.abs(tx - bd.x) < bd.w * 0.65 && Math.abs(tz - bd.z) < bd.d * 0.65) { blocked = true; break; }
-              }
-              if (!blocked) state.trees.push({ x: tx, z: tz, palm: tz > 520 });
-            }
-          }
-
-          state.vehicles.push({
-            x: 10, y: 0, z: 58, rotY: 0, speed: 0, vx: 0, vz: 0, damage: 0, ai: false, isPolice: false,
-            name: 'Pegassi Zentorno', kind: 'car', body: '#dc2626', top: '#fef08a', maxSpeed: 106
-          });
-          state.vehicles.push({
-            x: -10, y: 0, z: 58, rotY: 0, speed: 0, vx: 0, vz: 0, damage: 0, ai: false, isPolice: true,
-            name: 'LSPD Polis Kruvazörü', kind: 'car', body: '#0f172a', top: '#f8fafc', maxSpeed: 108
-          });
-
-          const carModels = [
-            { name: 'Grotti Turismo R', kind: 'car', body: '#2563eb', top: '#93c5fd', maxSpeed: 102 },
-            { name: 'Bravado Buffalo S', kind: 'car', body: '#16a34a', top: '#86efac', maxSpeed: 94 },
-            { name: 'Obey 9F Cabrio', kind: 'car', body: '#f59e0b', top: '#fde68a', maxSpeed: 98 }
-          ];
-
-          for (let c = 0; c < 12; c++) {
-            const m = carModels[c % carModels.length];
-            const onX = c % 2 === 0;
-            const lane = onX ? STREET_X[c % STREET_X.length] : STREET_Z[c % STREET_Z.length];
-            state.vehicles.push({
-              x: onX ? lane + 4 : (-280 + c * 40),
-              y: 0,
-              z: onX ? (-120 + c * 42) : lane + 4,
-              rotY: onX ? Math.PI : Math.PI / 2,
-              speed: 24, vx: 0, vz: 0, damage: 0, isPolice: false,
-              ai: true, axis: onX ? 'z' : 'x', dir: 1,
-              name: m.name, kind: m.kind, body: m.body, top: m.top, maxSpeed: m.maxSpeed
-            });
-          }
-
-          state.vehicles.push({ x: 0, y: -0.6, z: 755, rotY: Math.PI, speed: 0, vx: 0, vz: 0, damage: 0, ai: false, isPolice: false, name: 'Sürat Teknesi', kind: 'boat', body: '#f8fafc', top: '#0284c7', maxSpeed: 96 });
-          state.vehicles.push({ x: 315, y: 12, z: -1350, rotY: 0, speed: 0, vx: 0, vz: 0, damage: 0, ai: false, isPolice: false, name: 'P-996 Savaş Jeti', kind: 'plane', body: '#475569', top: '#94a3b8', maxSpeed: 165 });
-
-          const shirtCols = ['#e11d48', '#0284c7', '#d97706', '#7c3aed', '#059669', '#db2777'];
-          for (let p = 0; p < 20; p++) {
-            const sx = STREET_X[p % STREET_X.length] + (p % 2 === 0 ? -14 : 14);
-            const sz = -140 + p * 26;
-            state.pedestrians.push({
-              x: sx, y: 0, z: sz, rotY: 0, dirZ: p % 2 === 0 ? 1 : -1,
-              walkPhase: p, hp: 50, alive: true, ragdoll: null,
-              shirt: shirtCols[p % shirtCols.length], pants: '#1e293b', skin: '#e0ac69', hair: '#0f172a'
-            });
-          }
-        }
-
-        function getActiveMissions() {
-          return state.gameMode === 'police' ? POLICE_MISSIONS : STORY_MISSIONS;
-        }
-
-        function getCamera() {
-          const dist = state.drivenVehicle ? 15.5 : 8.8;
-          const height = state.drivenVehicle ? 5.6 : 3.4;
-          const px = state.player.x;
-          const py = state.player.y + height;
-          const pz = state.player.z;
-          const yaw = state.player.rotY;
-          const pitch = state.player.pitch;
-
-          return {
-            x: px - Math.sin(yaw) * Math.cos(pitch) * dist,
-            y: py + Math.sin(pitch) * dist,
-            z: pz + Math.cos(yaw) * Math.cos(pitch) * dist,
-            yaw: yaw,
-            pitch: pitch,
-            fov: Math.min(canvas.width, canvas.height) * 0.92
-          };
-        }
-
-        function worldToCam(wx, wy, wz, cam) {
-          const dx = wx - cam.x, dy = wy - cam.y, dz = wz - cam.z;
-          const cy = Math.cos(-cam.yaw), sy = Math.sin(-cam.yaw);
-          const rx = dx * cy - dz * sy, rz1 = dx * sy + dz * cy;
-          const cp = Math.cos(-cam.pitch), sp = Math.sin(-cam.pitch);
-          const ry = dy * cp - rz1 * sp, rz = dy * sp + rz1 * cp;
-          return { x: rx, y: ry, depth: -rz };
-        }
-
-        function projectPoint(wx, wy, wz, cam) {
-          const c = worldToCam(wx, wy, wz, cam);
-          if (c.depth <= 0.4) return null;
-          return {
-            sx: canvas.width * 0.5 + (c.x / c.depth) * cam.fov,
-            sy: canvas.height * 0.5 - (c.y / c.depth) * cam.fov,
-            depth: c.depth
-          };
-        }
-
-        function clipPolygonNear(pts, nearZ) {
-          const out = [];
-          for (let i = 0; i < pts.length; i++) {
-            const cur = pts[i], prev = pts[(i + pts.length - 1) % pts.length];
-            const curIn = cur.depth >= nearZ, prevIn = prev.depth >= nearZ;
-            if (curIn !== prevIn) {
-              const t = (nearZ - prev.depth) / (cur.depth - prev.depth);
-              out.push({ x: prev.x + (cur.x - prev.x) * t, y: prev.y + (cur.y - prev.y) * t, depth: nearZ });
-            }
-            if (curIn) out.push(cur);
-          }
-          return out;
-        }
-
-        function shadeColor(hex, factor) {
-          const num = parseInt(hex.slice(1), 16);
-          const r = Math.min(255, Math.max(0, Math.round(((num >> 16) & 255) * factor)));
-          const g = Math.min(255, Math.max(0, Math.round(((num >> 8) & 255) * factor)));
-          const b = Math.min(255, Math.max(0, Math.round((num & 255) * factor)));
-          return 'rgb(' + r + ',' + g + ',' + b + ')';
-        }
-
-        function computeLitColor(p0, p1, p2, baseHex) {
-          const ux = p1[0] - p0[0], uy = p1[1] - p0[1], uz = p1[2] - p0[2];
-          const vx = p2[0] - p0[0], vy = p2[1] - p0[1], vz = p2[2] - p0[2];
-          let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
-          const len = Math.hypot(nx, ny, nz) || 1;
-          nx /= len; ny /= len; nz /= len;
-          const dot = nx * 0.45 + ny * 0.78 + nz * -0.42;
-          return shadeColor(baseHex, 0.68 + Math.max(0, dot) * 0.48);
-        }
-
-        function drawPoly3D(worldPts, cam, fill, stroke) {
-          const camPts = worldPts.map(function (p) { return worldToCam(p[0], p[1], p[2], cam); });
-          const clipped = clipPolygonNear(camPts, 0.45);
-          if (clipped.length < 3) return;
-          const hw = canvas.width * 0.5, hh = canvas.height * 0.5;
-          ctx.beginPath();
-          for (let i = 0; i < clipped.length; i++) {
-            const sx = hw + (clipped[i].x / clipped[i].depth) * cam.fov;
-            const sy = hh - (clipped[i].y / clipped[i].depth) * cam.fov;
-            if (i === 0) ctx.moveTo(sx, sy);
-            else ctx.lineTo(sx, sy);
-          }
-          ctx.closePath();
-          if (fill) { ctx.fillStyle = fill; ctx.fill(); }
-          if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1; ctx.stroke(); }
-        }
-
-        function drawShadow(x, y, z, rx, rz, cam) {
-          drawPoly3D([[x - rx, y + 0.08, z - rz], [x + rx, y + 0.08, z - rz], [x + rx, y + 0.08, z + rz], [x - rx, y + 0.08, z + rz]], cam, 'rgba(2, 6, 23, 0.36)', null);
-        }
-
-        function drawBox3D(x, y, z, w, h, d, rotY, sideCol, topCol, label) {
-          const cam = getCamera();
-          const c = Math.cos(rotY || 0), s = Math.sin(rotY || 0);
-          const hw = w * 0.5, hd = d * 0.5;
-          const local = [[-hw, -hd], [hw, -hd], [hw, hd], [-hw, hd]];
-          const bot = [], top = [];
-          for (let i = 0; i < 4; i++) {
-            const wx = local[i][0] * c - local[i][1] * s + x;
-            const wz = local[i][0] * s + local[i][1] * c + z;
-            bot.push([wx, y, wz]);
-            top.push([wx, y + h, wz]);
-          }
-          const faces = [[0, 1], [1, 2], [2, 3], [3, 0]];
-          for (let f = 0; f < 4; f++) {
-            const a = faces[f][0], b = faces[f][1];
-            drawPoly3D([bot[a], bot[b], top[b], top[a]], cam, computeLitColor(bot[a], bot[b], top[b], sideCol), 'rgba(0,0,0,0.2)');
-          }
-          drawPoly3D(top, cam, shadeColor(topCol || sideCol, 1.08), 'rgba(255,255,255,0.16)');
-
-          if (label) {
-            const p = projectPoint(x, y + h + 2.5, z, cam);
-            if (p && p.depth < 330) {
-              ctx.font = 'bold 12px -apple-system, sans-serif';
-              const tw = ctx.measureText(label).width + 12;
-              ctx.fillStyle = 'rgba(8, 14, 26, 0.86)';
-              ctx.fillRect(p.sx - tw * 0.5, p.sy - 16, tw, 19);
-              ctx.fillStyle = '#fde047';
-              ctx.textAlign = 'center';
-              ctx.fillText(label, p.sx, p.sy - 2);
-              ctx.textAlign = 'left';
-            }
-          }
-        }
-
-        function drawCharacter3D(x, y, z, rotY, style, opts) {
-          const cam = getCamera();
-          drawShadow(x, y, z, 0.8, 0.8, cam);
-          const swing = (opts && opts.moving) ? Math.sin(opts.walkPhase || 0) * 0.65 : 0;
-          const fall = (opts && opts.ragdoll) ? Math.min(Math.PI * 0.5, opts.ragdoll.tilt) : 0;
-          const c = Math.cos(rotY || 0), s = Math.sin(rotY || 0);
-
-          function limb(lx, ly, lz, w, h, d, pitch, col, topCol) {
-            const hw = w * 0.5, hd = d * 0.5;
-            const cp = Math.cos(pitch || 0), sp = Math.sin(pitch || 0);
-            const cf = Math.cos(fall), sf = Math.sin(fall);
-            const pts = [
-              [-hw, -h, -hd], [hw, -h, -hd], [hw, -h, hd], [-hw, -h, hd],
-              [-hw, 0, -hd], [hw, 0, -hd], [hw, 0, hd], [-hw, 0, hd]
-            ].map(function (pt) {
-              const py = pt[1] * cp - pt[2] * sp;
-              const pz = pt[1] * sp + pt[2] * cp;
-              let ty = ly + py, tz = lz + pz;
-              if (fall > 0.01) {
-                const ny = ty * cf - tz * sf + 0.35;
-                const nz = ty * sf + tz * cf;
-                ty = ny; tz = nz;
-              }
-              return [x + (lx + pt[0]) * c - tz * s, y + ty, z + (lx + pt[0]) * s + tz * c];
-            });
-            [[0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]].forEach(function (f) {
-              drawPoly3D([pts[f[0]], pts[f[1]], pts[f[2]], pts[f[3]]], cam, computeLitColor(pts[f[0]], pts[f[1]], pts[f[2]], col), 'rgba(0,0,0,0.2)');
-            });
-            drawPoly3D([pts[4], pts[5], pts[6], pts[7]], cam, topCol || col, null);
-          }
-
-          limb(-0.22, 1.05, 0, 0.28, 1.05, 0.32, swing, style.pants, '#0f172a');
-          limb(0.22, 1.05, 0, 0.28, 1.05, 0.32, -swing, style.pants, '#0f172a');
-          limb(0, 2.15, 0, 0.78, 1.1, 0.42, 0, style.shirt, style.shirt);
-          limb(-0.54, 2.08, 0, 0.24, 0.92, 0.26, -swing * 0.85, style.shirt, style.skin);
-          const rArm = (opts && opts.holdingGun) ? -1.35 : (swing * 0.85);
-          limb(0.54, 2.08, 0, 0.24, 0.92, 0.26, rArm, style.shirt, style.skin);
-          if (opts && opts.holdingGun && !opts.ragdoll) {
-            limb(0.54, 1.98, -0.78, 0.14, 0.18, 0.56, 0, '#0f172a', '#64748b');
-          }
-          limb(0, 2.72, 0, 0.48, 0.5, 0.48, 0, style.skin, style.skin);
-          limb(0, 2.82, 0, 0.52, 0.16, 0.52, 0, style.hair, style.hair);
-
-          if (opts && opts.label) {
-            const lp = projectPoint(x, y + 3.25, z, cam);
-            if (lp && lp.depth < 300) {
-              ctx.font = 'bold 11px -apple-system, sans-serif';
-              const tw = ctx.measureText(opts.label).width + 10;
-              ctx.fillStyle = 'rgba(8, 14, 26, 0.85)';
-              ctx.fillRect(lp.sx - tw * 0.5, lp.sy - 14, tw, 17);
-              ctx.fillStyle = '#fde047';
-              ctx.textAlign = 'center';
-              ctx.fillText(opts.label, lp.sx, lp.sy - 2);
-              ctx.textAlign = 'left';
-            }
-          }
-        }
-
-        function drawBuildingHD(b, cam) {
-          const by = getGroundY(b.x, b.z);
-          const dist = Math.hypot(b.x - cam.x, b.z - cam.z);
-          drawShadow(b.x, by, b.z, b.w * 0.62, b.d * 0.62, cam);
-          const lobbyH = Math.min(6, b.h * 0.22);
-          drawBox3D(b.x, by, b.z, b.w + 1.4, lobbyH, b.d + 1.4, 0, '#0f172a', b.accent, null);
-          drawBox3D(b.x, by + lobbyH, b.z, b.w, b.h - lobbyH, b.d, 0, b.wall, b.top, null);
-          drawBox3D(b.x, by + b.h, b.z, b.w + 3.6, 1.4, b.d + 3.6, 0, b.top, b.accent, b.name);
-
-          if (dist < 400) {
-            const hw = b.w * 0.5, hd = b.d * 0.5;
-            const glass = 'rgba(186, 230, 253, 0.88)', frame = 'rgba(15, 23, 42, 0.65)';
-            const floors = Math.min(5, Math.max(2, Math.floor((b.h - lobbyH) / 11)));
-            const cols = Math.min(4, Math.max(2, Math.floor(b.w / 10)));
-            for (let f = 0; f < floors; f++) {
-              const wy0 = by + lobbyH + 2.5 + f * ((b.h - lobbyH - 4) / floors), wy1 = wy0 + 3.6;
-              for (let c = 0; c < cols; c++) {
-                const wx0 = b.x - hw + 3 + c * ((b.w - 6) / cols), wx1 = wx0 + 3.8;
-                drawPoly3D([[wx0, wy0, b.z + hd + 0.16], [wx1, wy0, b.z + hd + 0.16], [wx1, wy1, b.z + hd + 0.16], [wx0, wy1, b.z + hd + 0.16]], cam, glass, frame);
-                drawPoly3D([[wx0, wy0, b.z - hd - 0.16], [wx1, wy0, b.z - hd - 0.16], [wx1, wy1, b.z - hd - 0.16], [wx0, wy1, b.z - hd - 0.16]], cam, glass, frame);
-              }
-            }
-          }
-        }
-
-        function drawVehicleHD(v, cam) {
-          const deform = Math.min(1.4, (v.damage || 0) * 0.014);
-          const len = Math.max(4.4, 6.0 - deform);
-          drawShadow(v.x, getGroundY(v.x, v.z), v.z, 2.0, len * 0.56, cam);
-
-          if (v.kind === 'boat') {
-            drawBox3D(v.x, v.y, v.z, 3.4, 1.1, 7.6, v.rotY, v.body, v.top, v.name);
-            drawBox3D(v.x, v.y + 1.1, v.z + 0.4, 2.2, 0.75, 2.8, v.rotY, '#0f172a', '#38bdf8', null);
-            return;
-          }
-
-          drawBox3D(v.x, v.y + 0.35, v.z, v.kind === 'plane' ? 3.2 : 2.9, 1.05, v.kind === 'plane' ? 9.8 : len, v.rotY, v.body, v.top, v.name);
-          drawBox3D(v.x, v.y + 1.4, v.z, 2.25, 0.82, 2.65, v.rotY, v.isPolice ? '#1e3a8a' : '#0f172a', '#38bdf8', null);
-
-          if (v.isPolice) {
-            const flash = Math.sin(state.elapsed * 16) > 0;
-            const redCol = (state.sirenOn || v.ai) ? (flash ? '#ef4444' : '#7f1d1d') : '#991b1b';
-            const blueCol = (state.sirenOn || v.ai) ? (!flash ? '#3b82f6' : '#1e3a8a') : '#1e40af';
-            const sinR = Math.sin(v.rotY), cosR = Math.cos(v.rotY);
-            drawBox3D(v.x - 0.55 * cosR, v.y + 2.28, v.z - 0.55 * sinR, 0.9, 0.24, 0.42, v.rotY, redCol, redCol, null);
-            drawBox3D(v.x + 0.55 * cosR, v.y + 2.28, v.z + 0.55 * sinR, 0.9, 0.24, 0.42, v.rotY, blueCol, blueCol, null);
-          }
-
-          const sinR = Math.sin(v.rotY), cosR = Math.cos(v.rotY);
-          if (v.kind === 'car') {
-            [[-1.45, -1.9], [1.45, -1.9], [-1.45, 1.9], [1.45, 1.9]].forEach(function (w) {
-              drawBox3D(v.x + w[0] * cosR - w[1] * sinR, v.y, v.z + w[0] * sinR + w[1] * cosR, 0.46, 0.86, 0.86, v.rotY, '#090d16', '#475569', null);
-            });
-            const fz = -len * 0.5, bz = len * 0.5;
-            drawBox3D(v.x - 0.95 * cosR - fz * sinR, v.y + 0.68, v.z - 0.95 * sinR + fz * cosR, 0.55, 0.28, 0.2, v.rotY, '#fef08a', '#ffffff', null);
-            drawBox3D(v.x + 0.95 * cosR - fz * sinR, v.y + 0.68, v.z + 0.95 * sinR + fz * cosR, 0.55, 0.28, 0.2, v.rotY, '#fef08a', '#ffffff', null);
-            drawBox3D(v.x - 0.95 * cosR - bz * sinR, v.y + 0.72, v.z - 0.95 * sinR + bz * cosR, 0.65, 0.28, 0.2, v.rotY, '#ef4444', '#fca5a5', null);
-            drawBox3D(v.x + 0.95 * cosR - bz * sinR, v.y + 0.72, v.z + 0.95 * sinR + bz * cosR, 0.65, 0.28, 0.2, v.rotY, '#ef4444', '#fca5a5', null);
-          } else if (v.kind === 'plane') {
-            drawBox3D(v.x, v.y + 1.05, v.z, 15.5, 0.26, 2.8, v.rotY, '#64748b', '#cbd5e1', null);
-          }
-        }
-
-        function renderTerrain(cam) {
-          const TILE = 48, RANGE = 680;
-          const sx = Math.floor((cam.x - RANGE) / TILE) * TILE, ex = Math.floor((cam.x + RANGE) / TILE) * TILE;
-          const sz = Math.floor((cam.z - RANGE) / TILE) * TILE, ez = Math.floor((cam.z + RANGE) / TILE) * TILE;
-
-          for (let gx = sx; gx <= ex; gx += TILE) {
-            for (let gz = sz; gz <= ez; gz += TILE) {
-              const mx = gx + TILE * 0.5, mz = gz + TILE * 0.5;
-              if (Math.hypot(mx - cam.x, mz - cam.z) > RANGE) continue;
-              let col = '#15803d';
-              if (mz > 730) col = Math.sin(state.elapsed * 2.5 + (gx + gz) * 0.04) > 0 ? '#0284c7' : '#0369a1';
-              else if (mz > 660) col = '#fde68a';
-              else if (mz < -900) col = ((Math.floor(gx / TILE) + Math.floor(gz / TILE)) % 2 === 0) ? '#ca8a04' : '#b45309';
-              else if (mz < -220) col = '#57534e';
-              else if (isRoad(mx, mz, -2)) col = '#1e293b';
-              else col = ((Math.floor(gx / TILE) + Math.floor(gz / TILE)) % 2 === 0) ? '#166534' : '#15803d';
-              const gy = getGroundY(mx, mz);
-              drawPoly3D([[gx, gy, gz], [gx + TILE, gy, gz], [gx + TILE, gy, gz + TILE], [gx, gy, gz + TILE]], cam, col, null);
-            }
-          }
-
-          const SEG = 32;
-          STREET_X.forEach(function (rx) {
-            const z0 = Math.max(-180, Math.floor((cam.z - 620) / SEG) * SEG), z1 = Math.min(520, Math.ceil((cam.z + 620) / SEG) * SEG);
-            for (let z = z0; z < z1; z += SEG) {
-              const zn = Math.min(520, z + SEG);
-              drawPoly3D([[rx - LANE_HALF, 0.1, z], [rx + LANE_HALF, 0.1, z], [rx + LANE_HALF, 0.1, zn], [rx - LANE_HALF, 0.1, zn]], cam, '#1e293b', null);
-              drawPoly3D([[rx - 0.45, 0.16, z + 3], [rx + 0.45, 0.16, z + 3], [rx + 0.45, 0.16, zn - 3], [rx - 0.45, 0.16, zn - 3]], cam, '#facc15', null);
-            }
-          });
-          STREET_Z.forEach(function (rz) {
-            const x0 = Math.max(-340, Math.floor((cam.x - 620) / SEG) * SEG), x1 = Math.min(340, Math.ceil((cam.x + 620) / SEG) * SEG);
-            for (let x = x0; x < x1; x += SEG) {
-              const xn = Math.min(340, x + SEG);
-              drawPoly3D([[x, 0.1, rz - LANE_HALF], [xn, 0.1, rz - LANE_HALF], [xn, 0.1, rz + LANE_HALF], [x, 0.1, rz + LANE_HALF]], cam, '#1e293b', null);
-              drawPoly3D([[x + 3, 0.16, rz - 0.45], [xn - 3, 0.16, rz - 0.45], [xn - 3, 0.16, rz + 0.45], [x + 3, 0.16, rz + 0.45]], cam, '#facc15', null);
-            }
-          });
-        }
-
-        function renderScene() {
-          const w = canvas.width, h = canvas.height;
-          const sky = ctx.createLinearGradient(0, 0, 0, h * 0.62);
-          sky.addColorStop(0, '#075985');
-          sky.addColorStop(0.38, '#0284c7');
-          sky.addColorStop(0.76, '#7dd3fc');
-          sky.addColorStop(1, '#f0f9ff');
-          ctx.fillStyle = sky;
-          ctx.fillRect(0, 0, w, h);
-
-          const cam = getCamera();
-          renderTerrain(cam);
-          const drawQueue = [];
-
-          state.mountains.forEach(function (mt) {
-            if (Math.hypot(mt.x - cam.x, mt.z - cam.z) > 1050) return;
-            drawQueue.push({
-              x: mt.x, z: mt.z,
-              fn: function () {
-                const sides = 8, snowY = mt.h * 0.68, snowR = mt.r * 0.34;
-                for (let i = 0; i < sides; i++) {
-                  const a0 = (i / sides) * Math.PI * 2, a1 = ((i + 1) / sides) * Math.PI * 2;
-                  const b0 = [mt.x + Math.cos(a0) * mt.r, 0, mt.z + Math.sin(a0) * mt.r], b1 = [mt.x + Math.cos(a1) * mt.r, 0, mt.z + Math.sin(a1) * mt.r];
-                  const s0 = [mt.x + Math.cos(a0) * snowR, snowY, mt.z + Math.sin(a0) * snowR], s1 = [mt.x + Math.cos(a1) * snowR, snowY, mt.z + Math.sin(a1) * snowR];
-                  const top = [mt.x, mt.h, mt.z];
-                  drawPoly3D([b0, b1, s1, s0], cam, computeLitColor(b0, b1, s1, '#57534e'), null);
-                  drawPoly3D([s0, s1, top], cam, computeLitColor(s0, s1, top, '#f8fafc'), null);
-                }
-              }
-            });
-          });
-
-          state.buildings.forEach(function (b) {
-            if (Math.hypot(b.x - cam.x, b.z - cam.z) > 760) return;
-            drawQueue.push({ x: b.x, z: b.z, fn: function () { drawBuildingHD(b, cam); } });
-          });
-
-          state.trees.forEach(function (tr) {
-            if (Math.hypot(tr.x - cam.x, tr.z - cam.z) > 400) return;
-            const py = getGroundY(tr.x, tr.z);
-            drawQueue.push({
-              x: tr.x, z: tr.z,
-              fn: function () {
-                drawShadow(tr.x, py, tr.z, 2.0, 2.0, cam);
-                drawBox3D(tr.x, py, tr.z, 0.9, tr.palm ? 6.5 : 4.2, 0.9, 0, '#78350f', '#92400e', null);
-                drawBox3D(tr.x, py + (tr.palm ? 6.5 : 4.2), tr.z, tr.palm ? 5.2 : 4.4, 3.2, tr.palm ? 5.2 : 4.4, 0.4, '#15803d', '#22c55e', null);
-              }
-            });
-          });
-
-          const missions = getActiveMissions();
-          const m = missions[state.missionIdx];
-          if (m && !state.missionActive) {
-            const sy = getGroundY(m.startX, m.startZ);
-            drawQueue.push({
-              x: m.startX, z: m.startZ,
-              fn: function () {
-                const col1 = state.gameMode === 'police' ? '#1d4ed8' : '#d97706';
-                const col2 = state.gameMode === 'police' ? '#60a5fa' : '#fde047';
-                drawBox3D(m.startX, sy, m.startZ, 8, 0.45, 8, state.elapsed * 2, col1, col2, m.title);
-                drawBox3D(m.startX, sy + 5 + Math.sin(state.elapsed * 4), m.startZ, 1.6, 4.2, 1.6, state.elapsed * 3, col1, col2, null);
-              }
-            });
-          }
-
-          state.vehicles.forEach(function (v) {
-            if (Math.hypot(v.x - cam.x, v.z - cam.z) > 760) return;
-            drawQueue.push({ x: v.x, z: v.z, fn: function () { drawVehicleHD(v, cam); } });
-          });
-
-          state.policeUnits.forEach(function (pu) {
-            drawQueue.push({ x: pu.car.x, z: pu.car.z, fn: function () { drawVehicleHD(pu.car, cam); } });
-          });
-
-          state.pedestrians.forEach(function (ped) {
-            if (!ped.alive && !ped.ragdoll) return;
-            if (Math.hypot(ped.x - cam.x, ped.z - cam.z) > 380) return;
-            drawQueue.push({
-              x: ped.x, z: ped.z,
-              fn: function () { drawCharacter3D(ped.x, ped.y, ped.z, ped.rotY, ped, { walkPhase: ped.walkPhase, moving: ped.alive && !ped.ragdoll, ragdoll: ped.ragdoll }); }
-            });
-          });
-
-          state.enemies.forEach(function (en) {
-            if (!en.alive && !en.ragdoll) return;
-            drawQueue.push({
-              x: en.x, z: en.z,
-              fn: function () {
-                drawCharacter3D(en.x, en.y, en.z, en.rotY, { shirt: '#7e22ce', pants: '#0f172a', skin: '#d99b72', hair: '#1e293b' }, {
-                  walkPhase: en.walkPhase, moving: en.alive && !en.ragdoll, holdingGun: true, ragdoll: en.ragdoll,
-                  label: en.alive ? ((state.gameMode === 'police' ? 'Şüpheli (' : 'Hedef (') + en.hp + ')') : null
-                });
-              }
-            });
-          });
-
-          if (!state.drivenVehicle) {
-            const hero = CHARACTERS[state.heroIdx];
-            drawQueue.push({
-              x: state.player.x, z: state.player.z,
-              fn: function () {
-                drawCharacter3D(state.player.x, state.player.y, state.player.z, state.player.rotY, hero, {
-                  walkPhase: state.player.walkPhase, moving: state.player.moving, holdingGun: state.weaponIdx > 0
-                });
-              }
-            });
-          }
-
-          state.bullets.forEach(function (b) {
-            drawQueue.push({ x: b.x, z: b.z, fn: function () { drawBox3D(b.x, b.y, b.z, 0.35, 0.35, 1.3, b.rotY, '#facc15', '#ffffff', null); } });
-          });
-          state.particles.forEach(function (pt) {
-            drawQueue.push({ x: pt.x, z: pt.z, fn: function () { drawBox3D(pt.x, pt.y, pt.z, 0.45, 0.45, 0.45, state.elapsed * 12, '#f97316', '#fef08a', null); } });
-          });
-
-          drawQueue.sort(function (a, b) { return Math.hypot(b.x - cam.x, b.z - cam.z) - Math.hypot(a.x - cam.x, a.z - cam.z); });
-          for (let i = 0; i < drawQueue.length; i++) drawQueue[i].fn();
-        }
-
-        function hasCollision(nx, nz, rad) {
-          if (Math.abs(nx) > WORLD_LIMIT || Math.abs(nz) > WORLD_LIMIT) return true;
-          for (let i = 0; i < state.buildings.length; i++) {
-            const b = state.buildings[i];
-            if (Math.abs(nx - b.x) < b.w * 0.5 + rad && Math.abs(nz - b.z) < b.d * 0.5 + rad) return true;
-          }
-          return false;
-        }
-
-        function spawnSparks(x, y, z) {
-          for (let i = 0; i < 10; i++) {
-            const a = Math.random() * Math.PI * 2, spd = 8 + Math.random() * 14;
-            state.particles.push({ x: x, y: y + 0.8, z: z, vx: Math.cos(a) * spd, vy: 6 + Math.random() * 10, vz: Math.sin(a) * spd, life: 0.45 });
-          }
-        }
-
-        function syncPoliceChase() {
-          if (state.gameMode === 'police') {
-            state.policeUnits = [];
-            return;
-          }
-          while (state.policeUnits.length < state.stars && state.policeUnits.length < 3) {
-            const ang = Math.random() * Math.PI * 2;
-            const px = state.player.x + Math.cos(ang) * 75;
-            const pz = state.player.z + Math.sin(ang) * 75;
-            state.policeUnits.push({
-              car: { x: px, y: 0, z: pz, rotY: 0, speed: 0, vx: 0, vz: 0, damage: 0, ai: true, isPolice: true, name: 'LSPD Devriye', kind: 'car', body: '#0f172a', top: '#f8fafc', maxSpeed: 98 }
-            });
-          }
-          if (state.stars === 0) state.policeUnits = [];
-        }
-
-        function fireWeapon() {
-          if (!state.started || state.modalOpen || state.drivenVehicle || state.fireCooldown > 0) return;
-          const w = ARSENAL[state.weaponIdx];
-          state.fireCooldown = w.cooldown;
-          AudioFX.shoot(state.weaponIdx);
-          const dx = Math.sin(state.player.rotY), dz = -Math.cos(state.player.rotY);
-
-          if (w.speed === 0) {
-            hitArea(state.player.x + dx * 3, state.player.z + dz * 3, w.range, w.damage, dx, dz);
-            return;
-          }
-          state.bullets.push({
-            x: state.player.x + dx * 1.8, y: state.player.y + 1.8, z: state.player.z + dz * 1.8,
-            vx: dx * w.speed, vz: dz * w.speed, dx: dx, dz: dz, rotY: state.player.rotY,
-            damage: w.damage, life: w.range / w.speed
-          });
-        }
-
-        function hitArea(x, z, r, dmg, dx, dz) {
-          state.enemies.forEach(function (en) {
-            if (en.alive && Math.hypot(en.x - x, en.z - z) < r) {
-              en.hp -= dmg;
-              if (en.hp <= 0) {
-                en.alive = false;
-                en.ragdoll = { vx: (dx || 0) * 15, vy: 8, vz: (dz || 0) * 15, tilt: 0.2, timer: 1.8 };
-                state.cash += 750;
-              }
-            }
-          });
-          state.pedestrians.forEach(function (ped) {
-            if (ped.alive && Math.hypot(ped.x - x, ped.z - z) < r) {
-              ped.hp -= dmg;
-              if (ped.hp <= 0) {
-                ped.alive = false;
-                ped.ragdoll = { vx: (dx || 0) * 12, vy: 7, vz: (dz || 0) * 12, tilt: 0.2, timer: 1.8 };
-                if (state.gameMode === 'story') { state.stars = Math.min(5, state.stars + 1); syncPoliceChase(); }
-              }
-            }
-          });
-        }
-
-        function interactAction() {
-          if (!state.started || state.modalOpen || state.drivenVehicle) return;
-          const missions = getActiveMissions();
-          const m = missions[state.missionIdx];
-          if (m && !state.missionActive && Math.hypot(state.player.x - m.startX, state.player.z - m.startZ) < 15) {
-            state.missionActive = true;
-            state.enemies = [];
-            for (let i = 0; i < m.count; i++) {
-              const ang = (i / m.count) * Math.PI * 2;
-              const ex = m.enemyX + Math.cos(ang) * 18;
-              const ez = m.enemyZ + Math.sin(ang) * 18;
-              state.enemies.push({ x: ex, y: getGroundY(ex, ez), z: ez, rotY: 0, walkPhase: i, hp: 80, alive: true, ragdoll: null });
-            }
-            showToast('🔥 ' + m.title + ' Başladı!');
-          } else {
-            showToast('Görev işaretine yaklaş!');
-          }
-        }
-
-        function toggleVehicle() {
-          if (!state.started || state.modalOpen) return;
-          if (state.drivenVehicle) {
-            const v = state.drivenVehicle;
-            state.player.x = v.x + Math.cos(v.rotY) * 3.8;
-            state.player.z = v.z + Math.sin(v.rotY) * 3.8;
-            state.player.y = getGroundY(state.player.x, state.player.z);
-            v.speed = 0; v.vx = 0; v.vz = 0;
-            state.drivenVehicle = null;
-            document.getElementById('sirenBtn').classList.add('hidden');
-            showToast('Araçtan indin');
-            return;
-          }
-          let best = null, minD = 16;
-          state.vehicles.forEach(function (v) {
-            const d = Math.hypot(v.x - state.player.x, v.z - state.player.z);
-            if (d < minD) { minD = d; best = v; }
-          });
-          if (best) {
-            best.ai = false;
-            state.drivenVehicle = best;
-            document.getElementById('sirenBtn').classList.toggle('hidden', !best.isPolice);
-            showToast('🚗 ' + best.name + ' aracına bindin!');
-          } else {
-            showToast('Yakında araç yok');
-          }
-        }
-
-        function update(dt) {
-          state.elapsed += dt;
-          if (!state.started || state.modalOpen) return;
-
-          const smooth = Math.min(1, 18 * dt);
-          state.player.rotY += (state.player.targetRotY - state.player.rotY) * smooth;
-          state.player.pitch += (state.player.targetPitch - state.player.pitch) * smooth;
-
-          if (state.fireCooldown > 0) state.fireCooldown = Math.max(0, state.fireCooldown - dt);
-          if (state.enemyCooldown > 0) state.enemyCooldown = Math.max(0, state.enemyCooldown - dt);
-
-          const keyFwd = (state.keys['w'] || state.keys['W'] || state.keys['ArrowUp'] ? 1 : 0) - (state.keys['s'] || state.keys['S'] || state.keys['ArrowDown'] ? 1 : 0);
-          const keyTurn = (state.keys['d'] || state.keys['D'] || state.keys['ArrowRight'] ? 1 : 0) - (state.keys['a'] || state.keys['A'] || state.keys['ArrowLeft'] ? 1 : 0);
-          const fwd = Math.abs(state.stick.dy) > 0.1 ? -state.stick.dy : keyFwd;
-          const turn = Math.abs(state.stick.dx) > 0.1 ? state.stick.dx : keyTurn;
-
-          if (state.drivenVehicle) {
-            const v = state.drivenVehicle;
-            if (Math.abs(turn) > 0.05) {
-              v.rotY += turn * (v.kind === 'plane' ? 1.8 : 2.3) * dt;
-              state.player.targetRotY = v.rotY;
-            }
-            if (fwd > 0.05) v.speed = Math.min(v.maxSpeed, v.speed + 55 * fwd * dt);
-            else if (fwd < -0.05) v.speed = Math.max(-35, v.speed + 48 * fwd * dt);
-            else v.speed *= Math.pow(0.2, dt);
-
-            const wishVx = Math.sin(v.rotY) * v.speed;
-            const wishVz = -Math.cos(v.rotY) * v.speed;
-            v.vx += (wishVx - v.vx) * Math.min(1, 5 * dt);
-            v.vz += (wishVz - v.vz) * Math.min(1, 5 * dt);
-
-            const nx = v.x + v.vx * dt, nz = v.z + v.vz * dt;
-            if (v.kind === 'plane') {
-              const alt = Math.abs(v.speed) > 42 ? (getGroundY(nx, nz) + 45) : getGroundY(nx, nz);
-              v.y += (alt - v.y) * 2.5 * dt;
-              if (Math.abs(nx) < WORLD_LIMIT && Math.abs(nz) < WORLD_LIMIT) { v.x = nx; v.z = nz; }
-            } else if (v.kind === 'boat') {
-              if (nz > 728 && Math.abs(nx) < WORLD_LIMIT && Math.abs(nz) < WORLD_LIMIT) { v.x = nx; v.z = nz; }
-              else v.speed = 0;
-              v.y = -0.6 + Math.sin(state.elapsed * 4) * 0.14;
-            } else {
-              if (!hasCollision(nx, nz, 2.2)) {
-                v.x = nx; v.z = nz; v.y = getGroundY(nx, nz);
-              } else {
-                const imp = Math.hypot(v.vx, v.vz);
-                if (imp > 16) {
-                  v.damage = Math.min(100, v.damage + imp * 0.3);
-                  spawnSparks(v.x, v.y, v.z);
-                  AudioFX.crash();
-                }
-                v.speed *= -0.3; v.vx *= -0.3; v.vz *= -0.3;
-              }
-            }
-            state.player.x = v.x; state.player.y = v.y; state.player.z = v.z;
-          } else {
-            if (Math.abs(turn) > 0.05) {
-              state.player.targetRotY += turn * 2.6 * dt;
-            }
-            state.player.moving = Math.abs(fwd) > 0.08;
-            if (state.player.moving) {
-              state.player.walkPhase += 13 * dt;
-              const spd = fwd > 0 ? 28 : 19;
-              const sign = fwd >= 0 ? 1 : -1;
-              const sx = Math.sin(state.player.rotY) * spd * sign * dt;
-              const sz = -Math.cos(state.player.rotY) * spd * sign * dt;
-              if (!hasCollision(state.player.x + sx, state.player.z, 0.9)) state.player.x += sx;
-              if (!hasCollision(state.player.x, state.player.z + sz, 0.9)) state.player.z += sz;
-            }
-            const gy = getGroundY(state.player.x, state.player.z);
-            state.player.vy -= 38 * dt;
-            state.player.y += state.player.vy * dt;
-            if (state.player.y <= gy) { state.player.y = gy; state.player.vy = 0; state.player.onGround = true; }
-          }
-
-          state.policeUnits.forEach(function (pu) {
-            const pc = pu.car;
-            const dx = state.player.x - pc.x, dz = state.player.z - pc.z;
-            const d = Math.hypot(dx, dz) || 1;
-            pc.rotY = Math.atan2(dx, -dz);
-            if (d > 14) {
-              const nx = pc.x + (dx / d) * 32 * dt, nz = pc.z + (dz / d) * 32 * dt;
-              if (!hasCollision(nx, nz, 2.2)) { pc.x = nx; pc.z = nz; pc.y = getGroundY(nx, nz); }
-            }
-          });
-
-          state.vehicles.forEach(function (v) {
-            if (!v.ai || v === state.drivenVehicle) return;
-            if (v.axis === 'z') {
-              v.z += v.dir * 24 * dt; v.rotY = v.dir > 0 ? Math.PI : 0;
-              if (v.z > 500) v.dir = -1; if (v.z < -160) v.dir = 1;
-            } else {
-              v.x += v.dir * 24 * dt; v.rotY = v.dir > 0 ? Math.PI * 0.5 : -Math.PI * 0.5;
-              if (v.x > 320) v.dir = -1; if (v.x < -320) v.dir = 1;
-            }
-            v.y = getGroundY(v.x, v.z);
-          });
-
-          state.pedestrians.forEach(function (ped) {
-            if (ped.ragdoll) {
-              ped.ragdoll.timer -= dt; ped.x += ped.ragdoll.vx * dt; ped.z += ped.ragdoll.vz * dt;
-              ped.ragdoll.vy -= 26 * dt; ped.y += ped.ragdoll.vy * dt; ped.ragdoll.tilt += 5 * dt;
-              if (ped.y <= 0) { ped.y = 0; ped.ragdoll.vy = 0; }
-              if (ped.ragdoll.timer <= 0) ped.ragdoll = null;
-              return;
-            }
-            if (!ped.alive) return;
-            ped.walkPhase += 6.5 * dt;
-            ped.z += ped.dirZ * 5 * dt;
-            ped.rotY = ped.dirZ > 0 ? Math.PI : 0;
-            if (ped.z > 500) ped.dirZ = -1; if (ped.z < -160) ped.dirZ = 1;
-            ped.y = 0.3;
-          });
-
-          let aliveEnemies = 0;
-          state.enemies.forEach(function (en) {
-            if (en.ragdoll) {
-              en.ragdoll.timer -= dt; en.x += en.ragdoll.vx * dt; en.z += en.ragdoll.vz * dt;
-              en.ragdoll.vy -= 26 * dt; en.y += en.ragdoll.vy * dt; en.ragdoll.tilt += 5 * dt;
-              if (en.y <= 0) { en.y = 0; en.ragdoll.vy = 0; }
-              if (en.ragdoll.timer <= 0) en.ragdoll = null;
-              return;
-            }
-            if (!en.alive) return;
-            aliveEnemies++;
-            const dx = state.player.x - en.x, dz = state.player.z - en.z;
-            const dist = Math.hypot(dx, dz) || 1;
-            en.rotY = Math.atan2(dx, -dz);
-            if (dist > 14 && dist < 120) {
-              en.walkPhase += 9 * dt;
-              en.x += (dx / dist) * 11 * dt;
-              en.z += (dz / dist) * 11 * dt;
-              en.y = getGroundY(en.x, en.z);
-            }
-            if (dist < 80 && state.enemyCooldown <= 0) {
-              state.enemyCooldown = 1.4;
-              if (state.armor > 0) state.armor = Math.max(0, state.armor - 4);
-              else state.hp = Math.max(0, state.hp - 4);
-              if (state.hp <= 0) {
-                state.hp = 100; state.armor = 100; state.missionActive = false; state.enemies = [];
-                showToast('💀 Hastaneye kaldırıldın!');
-              }
-            }
-          });
-
-          const missions = getActiveMissions();
-          if (state.missionActive && state.enemies.length > 0 && aliveEnemies === 0) {
-            const cur = missions[state.missionIdx];
-            state.cash += cur.reward;
-            state.missionActive = false;
-            state.enemies = [];
-            state.missionIdx = (state.missionIdx + 1) % missions.length;
-            state.modalOpen = true;
-            document.getElementById('outcomeTitle').textContent = state.gameMode === 'police' ? 'SUÇLULAR YAKALANDI!' : 'GÖREV BAŞARILI!';
-            document.getElementById('outcomeDesc').textContent = cur.title + ' tamamlandı! Ödül: +$' + cur.reward.toLocaleString();
-            document.getElementById('outcomeModal').classList.remove('hidden');
-            document.getElementById('outcomeModal').classList.add('flex-center');
-          }
-
-          for (let i = state.bullets.length - 1; i >= 0; i--) {
-            const b = state.bullets[i];
-            b.x += b.vx * dt; b.z += b.vz * dt; b.life -= dt;
-            let hit = false;
-            state.enemies.forEach(function (en) {
-              if (en.alive && Math.hypot(en.x - b.x, en.z - b.z) < 2.6) {
-                en.hp -= b.damage; hit = true;
-                if (en.hp <= 0) {
-                  en.alive = false;
-                  en.ragdoll = { vx: b.dx * 16, vy: 9, vz: b.dz * 16, tilt: 0.25, timer: 1.8 };
-                  state.cash += 750;
-                }
-              }
-            });
-            state.pedestrians.forEach(function (ped) {
-              if (!hit && ped.alive && Math.hypot(ped.x - b.x, ped.z - b.z) < 2.2) {
-                ped.hp -= b.damage; hit = true;
-                if (ped.hp <= 0) {
-                  ped.alive = false;
-                  ped.ragdoll = { vx: b.dx * 14, vy: 8, vz: b.dz * 14, tilt: 0.25, timer: 1.8 };
-                  if (state.gameMode === 'story') { state.stars = Math.min(5, state.stars + 1); syncPoliceChase(); }
-                }
-              }
-            });
-            if (hit || b.life <= 0) state.bullets.splice(i, 1);
-          }
-
-          for (let p = state.particles.length - 1; p >= 0; p--) {
-            const pt = state.particles[p];
-            pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.z += pt.vz * dt;
-            pt.vy -= 28 * dt; pt.life -= dt;
-            if (pt.life <= 0) state.particles.splice(p, 1);
-          }
-        }
-
-        function updateHUD() {
-          if (!state.started) return;
-          const hero = CHARACTERS[state.heroIdx];
-          const modeLabel = state.gameMode === 'police' ? 'POLİS MODU' : 'HİKAYE MODU';
-          document.getElementById('regionHeroLabel').textContent = modeLabel + ' • ' + hero.name.toUpperCase();
-
-          document.getElementById('cashDisplay').textContent = '$' + state.cash.toLocaleString();
-          document.getElementById('hpText').textContent = Math.round(state.hp);
-          document.getElementById('armorText').textContent = Math.round(state.armor);
-          document.getElementById('hpBar').style.width = state.hp + '%';
-          document.getElementById('armorBar').style.width = state.armor + '%';
-          document.getElementById('weaponLabel').textContent = ARSENAL[state.weaponIdx].name;
-
-          document.querySelectorAll('#wantedStars [data-star]').forEach(function (el) {
-            el.style.color = Number(el.getAttribute('data-star')) <= state.stars ? '#facc15' : '#475569';
-          });
-
-          const missions = getActiveMissions();
-          const m = missions[state.missionIdx];
-          document.getElementById('missionCounter').textContent = (state.gameMode === 'police' ? 'DEVRİYE ' : 'HİKAYE ') + (state.missionIdx + 1) + '/' + missions.length;
-          document.getElementById('missionZoneTag').textContent = m.zoneTag;
-          document.getElementById('missionTitle').textContent = m.title;
-          document.getElementById('missionDesc').textContent = m.desc;
-
-          let liveEn = 0;
-          state.enemies.forEach(function (e) { if (e.alive) liveEn++; });
-          document.getElementById('missionBadge').textContent = state.missionActive ? ('Kalan Hedef: ' + liveEn) : 'Durum: İşaretli Noktaya Git';
-
-          const vHud = document.getElementById('vehicleHud');
-          if (state.drivenVehicle) {
-            vHud.classList.remove('hidden');
-            document.getElementById('vehicleName').textContent = state.drivenVehicle.name;
-            document.getElementById('vehicleSpeed').textContent = Math.round(Math.abs(state.drivenVehicle.speed) * 2.2) + ' KM/S';
-            document.getElementById('vehicleDamage').textContent = 'Deformasyon: %' + Math.round(state.drivenVehicle.damage);
-          } else {
-            vHud.classList.add('hidden');
-          }
-
-          const prompt = document.getElementById('contextPrompt');
-          let msg = '';
-          if (!state.drivenVehicle) {
-            if (!state.missionActive && Math.hypot(state.player.x - m.startX, state.player.z - m.startZ) < 15) {
-              msg = '🔥 Başlatmak için [E] bas: ' + m.title;
-            } else {
-              state.vehicles.forEach(function (v) {
-                if (Math.hypot(v.x - state.player.x, v.z - state.player.z) < 16) {
-                  msg = '🚗 Binmek için [F] bas: ' + v.name;
-                }
-              });
-            }
-          }
-          if (msg) { prompt.textContent = msg; prompt.classList.remove('hidden'); }
-          else prompt.classList.add('hidden');
-        }
-
-        function renderMinimap() {
-          const mc = document.getElementById('minimapCanvas');
-          const g = mc.getContext('2d');
-          const W = mc.width, H = mc.height, sc = 0.21;
-          g.fillStyle = '#060c18'; g.fillRect(0, 0, W, H);
-
-          const px = state.player.x, pz = state.player.z;
-          g.fillStyle = '#0284c7'; g.fillRect(0, H * 0.5 + (730 - pz) * sc, W, H);
-          g.strokeStyle = '#475569'; g.lineWidth = 3;
-          STREET_X.forEach(function (rx) { const x = W * 0.5 + (rx - px) * sc; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); });
-          STREET_Z.forEach(function (rz) { const y = H * 0.5 + (rz - pz) * sc; g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); });
-
-          const missions = getActiveMissions();
-          const m = missions[state.missionIdx];
-          if (m) {
-            g.fillStyle = state.gameMode === 'police' ? '#3b82f6' : '#facc15';
-            g.beginPath(); g.arc(W * 0.5 + (m.startX - px) * sc, H * 0.5 + (m.startZ - pz) * sc, 4.5, 0, Math.PI * 2); g.fill();
-          }
-
-          state.policeUnits.forEach(function (pu) {
-            g.fillStyle = Math.sin(state.elapsed * 16) > 0 ? '#ef4444' : '#3b82f6';
-            g.beginPath(); g.arc(W * 0.5 + (pu.car.x - px) * sc, H * 0.5 + (pu.car.z - pz) * sc, 4, 0, Math.PI * 2); g.fill();
-          });
-
-          g.save(); g.translate(W * 0.5, H * 0.5); g.rotate(state.player.rotY);
-          g.fillStyle = '#38bdf8'; g.beginPath(); g.moveTo(0, -6); g.lineTo(4, 5); g.lineTo(-4, 5); g.closePath(); g.fill();
-          g.restore();
-        }
-
-        function renderBigMap() {
-          const mc = document.getElementById('bigMapCanvas');
-          const g = mc.getContext('2d');
-          const W = mc.width, H = mc.height;
-          g.fillStyle = '#040914'; g.fillRect(0, 0, W, H);
-          const cx = state.mapCam.cx, cz = state.mapCam.cz, z = state.mapCam.zoom;
-          function toS(wx, wz) { return { x: W * 0.5 + (wx - cx) * z, y: H * 0.5 + (wz - cz) * z }; }
-
-          const sea = toS(0, 730);
-          g.fillStyle = '#0284c7'; g.fillRect(0, Math.max(0, sea.y), W, H);
-          g.strokeStyle = '#334155'; g.lineWidth = Math.max(2, 7 * z);
-          STREET_X.forEach(function (rx) { const a = toS(rx, -180), b = toS(rx, 520); g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke(); });
-          STREET_Z.forEach(function (rz) { const a = toS(-340, rz), b = toS(340, rz); g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke(); });
-
-          const pSp = toS(state.player.x, state.player.z);
-          if (state.routeTarget) {
-            const rSp = toS(state.routeTarget.x, state.routeTarget.z);
-            g.strokeStyle = '#c084fc'; g.lineWidth = 3; g.beginPath(); g.moveTo(pSp.x, pSp.y); g.lineTo(rSp.x, rSp.y); g.stroke();
-          }
-          g.fillStyle = '#38bdf8'; g.beginPath(); g.arc(pSp.x, pSp.y, 6, 0, Math.PI * 2); g.fill();
-        }
-
-        function switchHero(idx) {
-          if (state.drivenVehicle) { showToast('Önce araçtan in [F]!'); return; }
-          state.heroIdx = idx;
-          for (let i = 0; i < 3; i++) {
-            const b = document.getElementById('heroBtn' + i);
-            b.style.background = i === idx ? '#facc15' : '#1e293b';
-            b.style.color = i === idx ? '#090d16' : '#f8fafc';
-          }
-          showToast('🔄 ' + CHARACTERS[idx].name + ' seçildi');
-        }
-
-        function startMode(mode) {
-          AudioFX.init();
-          state.started = true;
-          state.gameMode = mode;
-          state.modalOpen = false;
-          state.missionActive = false;
-          state.missionIdx = 0;
-          state.enemies = [];
-          state.stars = 0;
-          state.policeUnits = [];
-          state.drivenVehicle = null;
-
-          document.getElementById('startModal').classList.add('hidden');
-          document.getElementById('startModal').classList.remove('flex-center');
-          document.getElementById('settingsModal').classList.add('hidden');
-          document.getElementById('settingsModal').classList.remove('flex-center');
-          document.getElementById('hudRoot').classList.remove('hidden');
-          document.getElementById('mobileControls').classList.toggle('hidden', !state.touchMode);
-
-          if (mode === 'police') {
-            document.getElementById('storyCharSwitch').classList.add('hidden');
-            state.heroIdx = 3;
-            state.player.x = -16; state.player.z = 66; state.player.rotY = 0; state.player.targetRotY = 0;
-            showToast('🚔 LSPD Polis Girişi yapıldı! Devriye aracına binebilirsin.');
-          } else {
-            document.getElementById('storyCharSwitch').classList.remove('hidden');
-            state.player.x = 0; state.player.z = 75; state.player.rotY = 0; state.player.targetRotY = 0;
-            switchHero(0);
-          }
-        }
-
-        function saveGame() {
-          try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify({
-              gameMode: state.gameMode, heroIdx: state.heroIdx, cash: state.cash, hp: state.hp, armor: state.armor,
-              weaponIdx: state.weaponIdx, missionIdx: state.missionIdx, x: state.player.x, z: state.player.z
-            }));
-            showToast('💾 Kaydedildi!');
-          } catch (e) {}
-        }
-
-        function loadGame() {
-          try {
-            const raw = localStorage.getItem(STORAGE_KEY);
-            if (!raw) { showToast('Kayıt bulunamadı'); return; }
-            const d = JSON.parse(raw);
-            startMode(d.gameMode || 'story');
-            state.cash = d.cash || 25000; state.hp = d.hp || 100; state.armor = d.armor || 100;
-            state.weaponIdx = d.weaponIdx || 1; state.missionIdx = d.missionIdx || 0;
-            state.player.x = d.x || 0; state.player.z = d.z || 75;
-            if (state.gameMode === 'story') switchHero(d.heroIdx || 0);
-            showToast('📂 Kayıt yüklendi!');
-          } catch (e) {}
-        }
-
-        function runCheat(code) {
-          const c = (code || '').trim().toUpperCase();
-          if (c === 'HESOYAM') { state.cash += 250000; state.hp = 100; state.armor = 100; showToast('💰 +$250,000 & Can Full!'); }
-          else if (c === 'AEZAKMI') { state.stars = 0; syncPoliceChase(); showToast('⭐ Aranma sıfırlandı!'); }
-          else if (c === 'TURTLE') { state.hp = 100; state.armor = 100; showToast('🛡️ Zırh ve Can yenilendi!'); }
-          else if (c === 'ROCKETMAN') { state.weaponIdx = 4; showToast('🚀 RPG eklendi!'); }
-          else showToast('Geçersiz kod!');
-        }
-
-        function bindEvents() {
-          window.addEventListener('resize', resizeCanvas);
-
-          document.getElementById('startStoryBtn').addEventListener('click', function () { startMode('story'); });
-          document.getElementById('startPoliceBtn').addEventListener('click', function () { startMode('police'); });
-          document.getElementById('preSelectAutoBtn').addEventListener('click', function () { state.touchMode = isTouchDevice; showToast('Cihaz kontrolü otomatik ayarlandı'); });
-          document.getElementById('preSelectTouchBtn').addEventListener('click', function () { state.touchMode = true; showToast('Dokunmatik kontroller aktif edilecek'); });
-
-          canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
-
-          canvas.addEventListener('pointerdown', function (e) {
-            AudioFX.init();
-            if (!state.started || state.modalOpen) return;
-            if (e.pointerType === 'touch' || e.button === 0) {
-              state.dragLook.active = true;
-              state.dragLook.pointerId = e.pointerId;
-              state.dragLook.lastX = e.clientX;
-              state.dragLook.lastY = e.clientY;
-              if (canvas.setPointerCapture) {
-                try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
-              }
-            } else if (e.button === 2) {
-              fireWeapon();
-            }
-          });
-
-          canvas.addEventListener('pointermove', function (e) {
-            if (!state.started || state.modalOpen) return;
-            if (!state.dragLook.active || state.dragLook.pointerId !== e.pointerId) return;
-            const dx = e.clientX - state.dragLook.lastX;
-            const dy = e.clientY - state.dragLook.lastY;
-            state.dragLook.lastX = e.clientX;
-            state.dragLook.lastY = e.clientY;
-
-            state.player.targetRotY += dx * 0.0048 * state.sens;
-            state.player.targetPitch = Math.max(-0.48, Math.min(0.62, state.player.targetPitch + dy * 0.0034 * state.sens));
-          });
-
-          function endDragLook(e) {
-            if (state.dragLook.pointerId === e.pointerId) {
-              state.dragLook.active = false;
-              state.dragLook.pointerId = null;
-            }
-          }
-          canvas.addEventListener('pointerup', endDragLook);
-          canvas.addEventListener('pointercancel', endDragLook);
-
-          window.addEventListener('keydown', function (e) {
-            if (e.target && e.target.tagName === 'INPUT') {
-              if (e.key === 'Enter') runCheat(e.target.value);
-              return;
-            }
-            state.keys[e.key] = true;
-            if (!state.started) return;
-            if (e.key === '1' && state.gameMode === 'story') switchHero(0);
-            else if (e.key === '2' && state.gameMode === 'story') switchHero(1);
-            else if (e.key === '3' && state.gameMode === 'story') switchHero(2);
-            else if (e.key === 'q' || e.key === 'Q') { state.weaponIdx = (state.weaponIdx + 1) % ARSENAL.length; showToast('Silah: ' + ARSENAL[state.weaponIdx].name); }
-            else if (e.key === 'e' || e.key === 'E') interactAction();
-            else if (e.key === 'f' || e.key === 'F') toggleVehicle();
-            else if (e.key === 'h' || e.key === 'H') { state.sirenOn = !state.sirenOn; showToast(state.sirenOn ? '🚨 Polis Sireni Açık' : 'Siren Kapalı'); }
-            else if (e.key === 'ç' || e.key === 'Ç' || e.key === 'Enter') fireWeapon();
-            else if (e.key === ' ') {
-              if (state.drivenVehicle) state.drivenVehicle.speed *= 0.6;
-              else if (state.player.onGround) { state.player.vy = 16; state.player.onGround = false; }
-            }
-          });
-          window.addEventListener('keyup', function (e) { state.keys[e.key] = false; });
-
-          const stickZone = document.getElementById('stickZone');
-          const stickKnob = document.getElementById('stickKnob');
-          stickZone.addEventListener('pointerdown', function (e) {
-            e.stopPropagation(); AudioFX.init(); state.stick.id = e.pointerId;
-            if (stickZone.setPointerCapture) { try { stickZone.setPointerCapture(e.pointerId); } catch (err) {} }
-          });
-          stickZone.addEventListener('pointermove', function (e) {
-            if (state.stick.id !== e.pointerId) return;
-            const r = stickZone.getBoundingClientRect();
-            let dx = e.clientX - (r.left + r.width * 0.5), dy = e.clientY - (r.top + r.height * 0.5);
-            const dist = Math.hypot(dx, dy);
-            if (dist > 38) { dx = (dx / dist) * 38; dy = (dy / dist) * 38; }
-            state.stick.dx = dx / 38; state.stick.dy = dy / 38;
-            stickKnob.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
-          });
-          function resetStick() { state.stick.id = null; state.stick.dx = 0; state.stick.dy = 0; stickKnob.style.transform = 'translate(0,0)'; }
-          stickZone.addEventListener('pointerup', resetStick);
-          stickZone.addEventListener('pointercancel', resetStick);
-
-          document.getElementById('heroBtn0').addEventListener('click', function () { switchHero(0); });
-          document.getElementById('heroBtn1').addEventListener('click', function () { switchHero(1); });
-          document.getElementById('heroBtn2').addEventListener('click', function () { switchHero(2); });
-          document.getElementById('cycleWeaponBtn').addEventListener('click', function () { state.weaponIdx = (state.weaponIdx + 1) % ARSENAL.length; showToast('Silah: ' + ARSENAL[state.weaponIdx].name); });
-          document.getElementById('sirenBtn').addEventListener('click', function () { state.sirenOn = !state.sirenOn; showToast(state.sirenOn ? '🚨 Polis Sireni Açık' : 'Siren Kapalı'); });
-          document.getElementById('interactBtn').addEventListener('click', interactAction);
-          document.getElementById('vehicleBtn').addEventListener('click', toggleVehicle);
-          document.getElementById('saveBtn').addEventListener('click', saveGame);
-          document.getElementById('loadBtn').addEventListener('click', loadGame);
-          document.getElementById('touchFireBtn').addEventListener('pointerdown', function (e) { e.stopPropagation(); fireWeapon(); });
-          document.getElementById('touchJumpBtn').addEventListener('pointerdown', function (e) {
-            e.stopPropagation();
-            if (state.drivenVehicle) state.drivenVehicle.speed *= 0.5;
-            else if (state.player.onGround) { state.player.vy = 16; state.player.onGround = false; }
-          });
-
-          function tp(x, z, msg) { state.drivenVehicle = null; state.player.x = x; state.player.z = z; state.player.y = getGroundY(x, z); showToast(msg); }
-          document.getElementById('tpCityBtn').addEventListener('click', function () { tp(0, 75, '🏙️ Merkez'); });
-          document.getElementById('tpPoliceBtn').addEventListener('click', function () { tp(-75, 45, '🚔 LSPD Karakolu'); });
-          document.getElementById('tpVillaBtn').addEventListener('click', function () { tp(-240, -215, '🏡 Villa'); });
-          document.getElementById('tpDesertBtn').addEventListener('click', function () { tp(-140, -960, '🏜️ Çöl'); });
-          document.getElementById('tpMarinaBtn').addEventListener('click', function () { tp(0, 715, '🚤 Marina'); });
-
-          document.getElementById('settingsOpenBtn').addEventListener('click', function () {
-            state.modalOpen = true;
-            document.getElementById('settingsModal').classList.remove('hidden');
-            document.getElementById('settingsModal').classList.add('flex-center');
-          });
-          document.getElementById('closeSettingsBtn').addEventListener('click', function () {
-            state.modalOpen = false;
-            document.getElementById('settingsModal').classList.add('hidden');
-            document.getElementById('settingsModal').classList.remove('flex-center');
-          });
-          document.getElementById('sensSlider').addEventListener('input', function (e) {
-            state.sens = Number(e.target.value) / 100;
-            document.getElementById('sensLabel').textContent = '%' + e.target.value;
-          });
-          document.getElementById('switchToStoryBtn').addEventListener('click', function () { startMode('story'); });
-          document.getElementById('switchToPoliceBtn').addEventListener('click', function () { startMode('police'); });
-          document.getElementById('modeTouchBtn').addEventListener('click', function () { state.touchMode = true; document.getElementById('mobileControls').classList.remove('hidden'); showToast('📱 Dokunmatik Tuşlar Açık'); });
-          document.getElementById('modePcBtn').addEventListener('click', function () { state.touchMode = false; document.getElementById('mobileControls').classList.add('hidden'); showToast('🖥️ Dokunmatik Tuşlar Kapalı'); });
-          document.getElementById('applyCheatBtn').addEventListener('click', function () { runCheat(document.getElementById('cheatInput').value); });
-          document.getElementById('resetGameBtn').addEventListener('click', function () { location.reload(); });
-
-          document.getElementById('outcomeNextBtn').addEventListener('click', function () {
-            state.modalOpen = false;
-            document.getElementById('outcomeModal').classList.add('hidden');
-            document.getElementById('outcomeModal').classList.remove('flex-center');
-          });
-
-          const bigMap = document.getElementById('bigMapCanvas');
-          document.getElementById('mapOpenBtn').addEventListener('click', function () {
-            state.modalOpen = true; state.mapCam.cx = state.player.x; state.mapCam.cz = state.player.z;
-            document.getElementById('mapModal').classList.remove('hidden');
-            document.getElementById('mapModal').classList.add('flex-center');
-            renderBigMap();
-          });
-          document.getElementById('closeMapBtn').addEventListener('click', function () {
-            state.modalOpen = false;
-            document.getElementById('mapModal').classList.add('hidden');
-            document.getElementById('mapModal').classList.remove('flex-center');
-          });
-          document.getElementById('zoomInBtn').addEventListener('click', function () { state.mapCam.zoom = Math.min(0.8, state.mapCam.zoom * 1.25); renderBigMap(); });
-          document.getElementById('zoomOutBtn').addEventListener('click', function () { state.mapCam.zoom = Math.max(0.08, state.mapCam.zoom * 0.8); renderBigMap(); });
-          document.getElementById('centerMapBtn').addEventListener('click', function () { state.mapCam.cx = state.player.x; state.mapCam.cz = state.player.z; renderBigMap(); });
-          bigMap.addEventListener('pointerdown', function (e) { state.mapCam.dragging = true; state.mapCam.moved = false; state.mapCam.lastX = e.clientX; state.mapCam.lastY = e.clientY; });
-          bigMap.addEventListener('pointermove', function (e) {
-            if (!state.mapCam.dragging) return;
-            const dx = e.clientX - state.mapCam.lastX, dy = e.clientY - state.mapCam.lastY;
-            if (Math.abs(dx) > 2 || Math.abs(dy) > 2) state.mapCam.moved = true;
-            state.mapCam.lastX = e.clientX; state.mapCam.lastY = e.clientY;
-            state.mapCam.cx -= dx / state.mapCam.zoom; state.mapCam.cz -= dy / state.mapCam.zoom;
-            renderBigMap();
-          });
-          bigMap.addEventListener('pointerup', function (e) {
-            if (state.mapCam.dragging && !state.mapCam.moved) {
-              const r = bigMap.getBoundingClientRect();
-              const sx = (e.clientX - r.left) * (bigMap.width / r.width), sy = (e.clientY - r.top) * (bigMap.height / r.height);
-              state.routeTarget = { x: state.mapCam.cx + (sx - bigMap.width * 0.5) / state.mapCam.zoom, z: state.mapCam.cz + (sy - bigMap.height * 0.5) / state.mapCam.zoom };
-              renderBigMap(); showToast('📍 Mor GPS rotası işaretlendi');
-            }
-            state.mapCam.dragging = false;
-          });
-        }
-
-        let lastT = 0, frames = 0, fpsTimer = 0;
-        function loop(now) {
-          if (!lastT) lastT = now;
-          const dt = Math.min(0.05, (now - lastT) / 1000);
-          lastT = now;
-          frames++; fpsTimer += dt;
-          if (fpsTimer >= 0.5) {
-            document.getElementById('fpsBadge').textContent = Math.round(frames / fpsTimer) + ' FPS';
-            frames = 0; fpsTimer = 0;
-          }
-          update(dt);
-          renderScene();
-          if (state.started) { renderMinimap(); updateHUD(); }
-          requestAnimationFrame(loop);
-        }
-
-        resizeCanvas();
-        buildWorld();
-        bindEvents();
-        runLoadingScreen();
-        requestAnimationFrame(loop);
+        g.fillStyle = '#facc15';
+        g.fillRect(124, 16, 8, 96);
+        g.fillRect(124, 144, 8, 96);
+        const tex = new THREE.CanvasTexture(c);
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        return tex;
       }
 
-      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
-      else boot();
+      function makeWindowTex(wallHex, glowHex) {
+        const c = document.createElement('canvas');
+        c.width = 128; c.height = 256;
+        const g = c.getContext('2d');
+        g.fillStyle = wallHex;
+        g.fillRect(0, 0, 128, 256);
+        for (let y = 12; y < 244; y += 24) {
+          for (let x = 10; x < 118; x += 22) {
+            g.fillStyle = Math.random() > 0.25 ? glowHex : '#0f172a';
+            g.fillRect(x, y, 14, 15);
+          }
+        }
+        const tex = new THREE.CanvasTexture(c);
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        return tex;
+      }
+
+      const roadTex = makeRoadTex();
+
+      // ZEMİN, DENİZ VE YOLLAR
+      const groundMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(2400, 2400),
+        new THREE.MeshStandardMaterial({ color: 0x166534, roughness: 0.9 })
+      );
+      groundMesh.rotation.x = -Math.PI / 2;
+      groundMesh.receiveShadow = true;
+      scene.add(groundMesh);
+
+      const beachMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(2400, 140),
+        new THREE.MeshStandardMaterial({ color: 0xfde68a, roughness: 0.85 })
+      );
+      beachMesh.rotation.x = -Math.PI / 2;
+      beachMesh.position.set(0, 0.03, 510);
+      beachMesh.receiveShadow = true;
+      scene.add(beachMesh);
+
+      const oceanMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(2400, 900),
+        new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.18, metalness: 0.65 })
+      );
+      oceanMesh.rotation.x = -Math.PI / 2;
+      oceanMesh.position.set(0, 0.06, 1020);
+      scene.add(oceanMesh);
+
+      const STREET_X = [-300, -150, 0, 150, 300];
+      const STREET_Z = [-150, 0, 150, 300, 450];
+
+      STREET_X.forEach(function (rx) {
+        const t = roadTex.clone();
+        t.needsUpdate = true;
+        t.repeat.set(1, 32);
+        const road = new THREE.Mesh(
+          new THREE.PlaneGeometry(22, 660),
+          new THREE.MeshStandardMaterial({ map: t, roughness: 0.8 })
+        );
+        road.rotation.x = -Math.PI / 2;
+        road.position.set(rx, 0.08, 150);
+        road.receiveShadow = true;
+        scene.add(road);
+      });
+
+      STREET_Z.forEach(function (rz) {
+        const t = roadTex.clone();
+        t.needsUpdate = true;
+        t.repeat.set(1, 32);
+        const road = new THREE.Mesh(
+          new THREE.PlaneGeometry(22, 660),
+          new THREE.MeshStandardMaterial({ map: t, roughness: 0.8 })
+        );
+        road.rotation.x = -Math.PI / 2;
+        road.rotation.z = Math.PI / 2;
+        road.position.set(0, 0.09, rz);
+        road.receiveShadow = true;
+        scene.add(road);
+      });
+
+      // GÖKDELENLER VE BİNALAR
+      const bPalettes = [
+        ['#1e293b', '#7dd3fc'],
+        ['#334155', '#fde047'],
+        ['#1e3a8a', '#93c5fd'],
+        ['#3f3f46', '#a7f3d0']
+      ];
+      let bIdx = 0;
+      for (let gx = -225; gx <= 225; gx += 150) {
+        for (let gz = -75; gz <= 375; gz += 150) {
+          if (gx === 0 && gz === 75) continue;
+          const pal = bPalettes[bIdx % bPalettes.length];
+          const isPoliceHQ = (gx === -75 && gz === 75);
+          const h = isPoliceHQ ? 26 : (38 + (bIdx % 4) * 24);
+          const w = 44, d = 44;
+          const tex = makeWindowTex(isPoliceHQ ? '#1e3a8a' : pal[0], isPoliceHQ ? '#60a5fa' : pal[1]);
+          const mat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.35, metalness: 0.45 });
+          const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+          mesh.position.set(gx, h / 2, gz);
+          mesh.castShadow = true;
+          mesh.receiveShadow = true;
+          scene.add(mesh);
+
+          // Çatı kenarı / neon şerit
+          const trim = new THREE.Mesh(
+            new THREE.BoxGeometry(w + 1.5, 1.4, d + 1.5),
+            new THREE.MeshStandardMaterial({ color: isPoliceHQ ? 0xef4444 : 0xfacc15, emissive: isPoliceHQ ? 0x991b1b : 0x713f12 })
+          );
+          trim.position.set(gx, h + 0.7, gz);
+          scene.add(trim);
+
+          state.colliders.push({ x: gx, z: gz, hw: w / 2 + 1.2, hd: d / 2 + 1.2 });
+          bIdx++;
+        }
+      }
+
+      // VINEWOOD TEPELERİ (ARKA PLAN DAĞLAR)
+      [[-280, -420, 140, 120], [0, -480, 180, 165], [290, -430, 150, 130]].forEach(function (mt) {
+        const cone = new THREE.Mesh(
+          new THREE.ConeGeometry(mt[2], mt[3], 12),
+          new THREE.MeshStandardMaterial({ color: 0x3f6212, roughness: 0.9 })
+        );
+        cone.position.set(mt[0], mt[3] / 2, mt[1]);
+        cone.receiveShadow = true;
+        scene.add(cone);
+      });
+
+      // PALMİYE AĞAÇLARI
+      const trunkMat = new THREE.MeshStandardMaterial({ color: 0x78350f });
+      const leafMat = new THREE.MeshStandardMaterial({ color: 0x15803d });
+      for (let i = 0; i < 65; i++) {
+        const tx = Math.sin(i * 17.3) * 340;
+        const tz = -180 + (i / 65) * 650;
+        let blocked = false;
+        STREET_X.forEach(function (rx) { if (Math.abs(tx - rx) < 16) blocked = true; });
+        STREET_Z.forEach(function (rz) { if (Math.abs(tz - rz) < 16) blocked = true; });
+        state.colliders.forEach(function (c) { if (Math.abs(tx - c.x) < c.hw + 4 && Math.abs(tz - c.z) < c.hd + 4) blocked = true; });
+        if (blocked) continue;
+
+        const tree = new THREE.Group();
+        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.65, 7, 7), trunkMat);
+        trunk.position.y = 3.5;
+        trunk.castShadow = true;
+        const crown = new THREE.Mesh(new THREE.DodecahedronGeometry(3.2, 1), leafMat);
+        crown.position.y = 7.4;
+        crown.castShadow = true;
+        tree.add(trunk, crown);
+        tree.position.set(tx, 0, tz);
+        scene.add(tree);
+      }
+
+      // 3D KARAKTER MODELİ OLUŞTURUCU
+      function createCharacterMesh(style) {
+        const group = new THREE.Group();
+        const skinMat = new THREE.MeshStandardMaterial({ color: style.skin, roughness: 0.6 });
+        const shirtMat = new THREE.MeshStandardMaterial({ color: style.shirt, roughness: 0.7 });
+        const pantsMat = new THREE.MeshStandardMaterial({ color: style.pants, roughness: 0.8 });
+
+        const torso = new THREE.Mesh(new THREE.BoxGeometry(0.85, 1.15, 0.45), shirtMat);
+        torso.position.y = 1.65;
+        torso.castShadow = true;
+
+        const head = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.52, 0.5), skinMat);
+        head.position.y = 2.52;
+        head.castShadow = true;
+
+        const legL = new THREE.Mesh(new THREE.BoxGeometry(0.32, 1.05, 0.36), pantsMat);
+        legL.position.set(-0.22, 0.55, 0);
+        legL.castShadow = true;
+
+        const legR = new THREE.Mesh(new THREE.BoxGeometry(0.32, 1.05, 0.36), pantsMat);
+        legR.position.set(0.22, 0.55, 0);
+        legR.castShadow = true;
+
+        const armL = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.95, 0.28), shirtMat);
+        armL.position.set(-0.58, 1.62, 0);
+        armL.castShadow = true;
+
+        const armR = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.95, 0.28), shirtMat);
+        armR.position.set(0.58, 1.62, 0);
+        armR.castShadow = true;
+
+        const gun = new THREE.Mesh(
+          new THREE.BoxGeometry(0.14, 0.2, 0.65),
+          new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.8, roughness: 0.2 })
+        );
+        gun.position.set(0.58, 1.55, -0.45);
+
+        group.add(torso, head, legL, legR, armL, armR, gun);
+        group.userData = { legL: legL, legR: legR, armL: armL, armR: armR, gun: gun, shirtMat: shirtMat, skinMat: skinMat, pantsMat: pantsMat };
+        return group;
+      }
+
+      const playerMesh = createCharacterMesh(HEROES[0]);
+      playerMesh.position.copy(state.playerPos);
+      scene.add(playerMesh);
+
+      // 3D ARABA MODELİ OLUŞTURUCU
+      function createCarMesh(colorHex, isPolice) {
+        const car = new THREE.Group();
+        const bodyMat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.22, metalness: 0.72 });
+        const glassMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.1, metalness: 0.9 });
+        const wheelMat = new THREE.MeshStandardMaterial({ color: 0x090d16, roughness: 0.85 });
+
+        const chassis = new THREE.Mesh(new THREE.BoxGeometry(2.7, 0.95, 5.6), bodyMat);
+        chassis.position.y = 0.82;
+        chassis.castShadow = true;
+        chassis.receiveShadow = true;
+
+        const cabin = new THREE.Mesh(new THREE.BoxGeometry(2.15, 0.75, 2.7), isPolice ? new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.3 }) : glassMat);
+        cabin.position.set(0, 1.62, 0.15);
+        cabin.castShadow = true;
+
+        const headL = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.22, 0.15), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+        headL.position.set(-0.85, 0.85, -2.82);
+        const headR = headL.clone();
+        headR.position.x = 0.85;
+
+        const tailL = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.22, 0.15), new THREE.MeshBasicMaterial({ color: 0xef4444 }));
+        tailL.position.set(-0.85, 0.88, 2.82);
+        const tailR = tailL.clone();
+        tailR.position.x = 0.85;
+
+        car.add(chassis, cabin, headL, headR, tailL, tailR);
+
+        if (isPolice) {
+          const redBar = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.22, 0.35), new THREE.MeshBasicMaterial({ color: 0xef4444 }));
+          redBar.position.set(-0.45, 2.1, 0.15);
+          const blueBar = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.22, 0.35), new THREE.MeshBasicMaterial({ color: 0x3b82f6 }));
+          blueBar.position.set(0.45, 2.1, 0.15);
+          car.add(redBar, blueBar);
+          car.userData.redBar = redBar;
+          car.userData.blueBar = blueBar;
+        }
+
+        const wGeo = new THREE.CylinderGeometry(0.48, 0.48, 0.42, 14);
+        wGeo.rotateZ(Math.PI / 2);
+        [[-1.35, 0.48, -1.75], [1.35, 0.48, -1.75], [-1.35, 0.48, 1.75], [1.35, 0.48, 1.75]].forEach(function (p) {
+          const w = new THREE.Mesh(wGeo, wheelMat);
+          w.position.set(p[0], p[1], p[2]);
+          w.castShadow = true;
+          car.add(w);
+        });
+
+        return car;
+      }
+
+      function spawnCar(name, x, z, rotY, colorHex, isPolice, ai, axis) {
+        const mesh = createCarMesh(colorHex, isPolice);
+        mesh.position.set(x, 0, z);
+        mesh.rotation.y = rotY;
+        scene.add(mesh);
+        const obj = { name: name, mesh: mesh, speed: ai ? 22 : 0, maxSpeed: isPolice ? 105 : 100, isPolice: isPolice, ai: ai, axis: axis, dir: 1 };
+        state.cars.push(obj);
+        return obj;
+      }
+
+      spawnCar('Pegassi Zentorno V12', 10, 58, 0, 0xdc2626, false, false, null);
+      spawnCar('LSPD Polis Kruvazörü', -10, 58, 0, 0x0f172a, true, false, null);
+
+      const trafficColors = [0x2563eb, 0xf59e0b, 0x10b981, 0x8b5cf6, 0xe2e8f0];
+      for (let c = 0; c < 10; c++) {
+        const onZ = c % 2 === 0;
+        const lane = onZ ? STREET_X[c % STREET_X.length] : STREET_Z[c % STREET_Z.length];
+        spawnCar(
+          'Şehir Aracı',
+          onZ ? lane + 4 : (-240 + c * 45),
+          onZ ? (-120 + c * 45) : lane + 4,
+          onZ ? Math.PI : Math.PI / 2,
+          trafficColors[c % trafficColors.length],
+          false,
+          true,
+          onZ ? 'z' : 'x'
+        );
+      }
+
+      // YAYALAR
+      const pedColors = [0xe11d48, 0x0284c7, 0xd97706, 0x7c3aed, 0x059669];
+      for (let p = 0; p < 16; p++) {
+        const pm = createCharacterMesh({ shirt: pedColors[p % pedColors.length], pants: 0x1e293b, skin: 0xe0ac69 });
+        pm.userData.gun.visible = false;
+        const px = STREET_X[p % STREET_X.length] + (p % 2 === 0 ? -13 : 13);
+        const pz = -120 + p * 34;
+        pm.position.set(px, 0, pz);
+        scene.add(pm);
+        state.peds.push({ mesh: pm, dir: p % 2 === 0 ? 1 : -1, phase: p, alive: true, hp: 50 });
+      }
+
+      // GÖREV IŞIK SÜTUNU
+      const markerGroup = new THREE.Group();
+      const ringMesh = new THREE.Mesh(
+        new THREE.RingGeometry(2.8, 4.2, 32),
+        new THREE.MeshBasicMaterial({ color: 0xfacc15, side: THREE.DoubleSide })
+      );
+      ringMesh.rotation.x = -Math.PI / 2;
+      ringMesh.position.y = 0.15;
+      const beamMesh = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.4, 1.4, 28, 16, 1, true),
+        new THREE.MeshBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 0.28, side: THREE.DoubleSide })
+      );
+      beamMesh.position.y = 14;
+      markerGroup.add(ringMesh, beamMesh);
+      scene.add(markerGroup);
+
+      function getMissions() {
+        return state.mode === 'police' ? POLICE_MISSIONS : STORY_MISSIONS;
+      }
+
+      function syncMarker() {
+        const m = getMissions()[state.missionIdx];
+        if (!m || state.missionActive) {
+          markerGroup.visible = false;
+          return;
+        }
+        markerGroup.visible = true;
+        markerGroup.position.set(m.start[0], 0, m.start[1]);
+        const col = state.mode === 'police' ? 0x3b82f6 : 0xfacc15;
+        ringMesh.material.color.setHex(col);
+        beamMesh.material.color.setHex(col);
+      }
+
+      function showToast(txt) {
+        const el = document.getElementById('toast');
+        el.textContent = txt;
+        el.classList.add('show');
+        clearTimeout(el._t);
+        el._t = setTimeout(function () { el.classList.remove('show'); }, 2200);
+      }
+
+      function hasCollision(x, z, r) {
+        if (Math.abs(x) > 460 || z < -460 || z > 520) return true;
+        for (let i = 0; i < state.colliders.length; i++) {
+          const c = state.colliders[i];
+          if (Math.abs(x - c.x) < c.hw + r && Math.abs(z - c.z) < c.hd + r) return true;
+        }
+        return false;
+      }
+
+      function switchHero(idx) {
+        if (state.drivenCar) { showToast('Önce araçtan in [F]!'); return; }
+        state.heroIdx = idx;
+        const h = HEROES[idx];
+        playerMesh.userData.shirtMat.color.setHex(h.shirt);
+        playerMesh.userData.pantsMat.color.setHex(h.pants);
+        playerMesh.userData.skinMat.color.setHex(h.skin);
+        for (let i = 0; i < 3; i++) {
+          const btn = document.getElementById('char' + i + 'Btn');
+          btn.style.background = i === idx ? '#facc15' : '#1e293b';
+          btn.style.color = i === idx ? '#090d16' : '#f8fafc';
+        }
+        showToast('Karakter: ' + h.name);
+      }
+
+      function startMode(mode) {
+        state.started = true;
+        state.mode = mode;
+        state.missionIdx = 0;
+        state.missionActive = false;
+        state.drivenCar = null;
+        state.stars = 0;
+        clearEnemies();
+        clearPolice();
+
+        document.getElementById('startOverlay').classList.add('hidden');
+        document.getElementById('startOverlay').classList.remove('flex-center');
+        document.getElementById('hud').classList.remove('hidden');
+        document.getElementById('touchUI').classList.toggle('hidden', !state.touchUI);
+
+        if (!state.touchUI) {
+          document.getElementById('lockBanner').classList.remove('hidden');
+        }
+
+        if (mode === 'police') {
+          document.getElementById('heroSwitchRow').classList.add('hidden');
+          switchHero(3);
+          state.playerPos.set(-15, 0, 62);
+          showToast('🚔 LSPD Polis Devriyesi Başladı!');
+        } else {
+          document.getElementById('heroSwitchRow').classList.remove('hidden');
+          state.playerPos.set(0, 0, 75);
+          switchHero(0);
+        }
+        playerMesh.position.copy(state.playerPos);
+        syncMarker();
+      }
+
+      function clearEnemies() {
+        state.enemies.forEach(function (e) { scene.remove(e.mesh); });
+        state.enemies = [];
+      }
+
+      function clearPolice() {
+        state.policeCars.forEach(function (p) { scene.remove(p.mesh); });
+        state.policeCars = [];
+      }
+
+      function syncPoliceChase() {
+        if (state.mode === 'police') return;
+        while (state.policeCars.length < Math.min(3, state.stars)) {
+          const ang = Math.random() * Math.PI * 2;
+          const pm = createCarMesh(0x0f172a, true);
+          pm.position.set(state.playerPos.x + Math.cos(ang) * 70, 0, state.playerPos.z + Math.sin(ang) * 70);
+          scene.add(pm);
+          state.policeCars.push({ mesh: pm });
+        }
+        if (state.stars === 0) clearPolice();
+      }
+
+      function startMission() {
+        if (state.drivenCar) { showToast('Görevi başlatmak için araçtan in [F]'); return; }
+        const m = getMissions()[state.missionIdx];
+        if (!m || state.missionActive) return;
+        if (Math.hypot(state.playerPos.x - m.start[0], state.playerPos.z - m.start[1]) > 14) {
+          showToast('Görev ışık sütununa yaklaş!');
+          return;
+        }
+        state.missionActive = true;
+        syncMarker();
+        clearEnemies();
+        for (let i = 0; i < m.count; i++) {
+          const ang = (i / m.count) * Math.PI * 2;
+          const em = createCharacterMesh({ shirt: 0x7e22ce, pants: 0x0f172a, skin: 0xd99b72 });
+          em.position.set(m.enemy[0] + Math.cos(ang) * 16, 0, m.enemy[1] + Math.sin(ang) * 16);
+          scene.add(em);
+          state.enemies.push({ mesh: em, hp: 80, alive: true, phase: i });
+        }
+        showToast('🔥 ' + m.name + ' Başladı!');
+      }
+
+      function toggleCar() {
+        if (state.drivenCar) {
+          const c = state.drivenCar.mesh;
+          state.playerPos.set(c.position.x + Math.cos(c.rotation.y) * 3.5, 0, c.position.z + Math.sin(c.rotation.y) * 3.5);
+          playerMesh.position.copy(state.playerPos);
+          playerMesh.visible = true;
+          state.drivenCar.speed = 0;
+          state.drivenCar = null;
+          document.getElementById('sirenToggleBtn').classList.add('hidden');
+          showToast('Araçtan indin');
+          return;
+        }
+        let best = null, minD = 14;
+        state.cars.forEach(function (c) {
+          const d = Math.hypot(c.mesh.position.x - state.playerPos.x, c.mesh.position.z - state.playerPos.z);
+          if (d < minD) { minD = d; best = c; }
+        });
+        if (best) {
+          best.ai = false;
+          state.drivenCar = best;
+          playerMesh.visible = false;
+          document.getElementById('sirenToggleBtn').classList.toggle('hidden', !best.isPolice);
+          showToast('🚗 ' + best.name + ' aracına bindin!');
+        } else {
+          showToast('Yakında araç yok');
+        }
+      }
+
+      function fireWeapon() {
+        if (!state.started || state.drivenCar || state.fireCd > 0) return;
+        const w = WEAPONS[state.weaponIdx];
+        state.fireCd = w.cd;
+        const dirX = -Math.sin(state.camYaw);
+        const dirZ = -Math.cos(state.camYaw);
+
+        if (w.speed === 0) {
+          hitEnemies(state.playerPos.x + dirX * 3, state.playerPos.z + dirZ * 3, w.range, w.dmg);
+          return;
+        }
+
+        const bMesh = new THREE.Mesh(
+          new THREE.SphereGeometry(0.22, 8, 8),
+          new THREE.MeshBasicMaterial({ color: 0xfacc15 })
+        );
+        bMesh.position.set(state.playerPos.x + dirX * 1.5, 1.65, state.playerPos.z + dirZ * 1.5);
+        scene.add(bMesh);
+        state.bullets.push({ mesh: bMesh, vx: dirX * w.speed, vz: dirZ * w.speed, dmg: w.dmg, life: w.range / w.speed });
+      }
+
+      function hitEnemies(x, z, r, dmg) {
+        state.enemies.forEach(function (en) {
+          if (en.alive && Math.hypot(en.mesh.position.x - x, en.mesh.position.z - z) < r) {
+            en.hp -= dmg;
+            if (en.hp <= 0) {
+              en.alive = false;
+              en.mesh.rotation.x = Math.PI / 2;
+              en.mesh.position.y = 0.35;
+              state.cash += 800;
+            }
+          }
+        });
+        state.peds.forEach(function (ped) {
+          if (ped.alive && Math.hypot(ped.mesh.position.x - x, ped.mesh.position.z - z) < r) {
+            ped.hp -= dmg;
+            if (ped.hp <= 0) {
+              ped.alive = false;
+              ped.mesh.rotation.x = Math.PI / 2;
+              ped.mesh.position.y = 0.35;
+              if (state.mode === 'story') {
+                state.stars = Math.min(5, state.stars + 1);
+                syncPoliceChase();
+              }
+            }
+          }
+        });
+      }
+
+      // FARE İLE SERBEST 360° KAMERA (POINTER LOCK + SÜRÜKLEME YEDEĞİ)
+      function requestFreeLook() {
+        if (state.touchUI || !state.started) return;
+        if (canvas.requestPointerLock) {
+          try { canvas.requestPointerLock(); } catch (e) {}
+        }
+      }
+
+      document.addEventListener('pointerlockchange', function () {
+        const locked = document.pointerLockElement === canvas;
+        document.getElementById('lockBanner').classList.toggle('hidden', locked || !state.started || state.touchUI);
+      });
+
+      canvas.addEventListener('mousedown', function (e) {
+        if (!state.started) return;
+        if (!state.touchUI && document.pointerLockElement !== canvas) {
+          requestFreeLook();
+        }
+        if (e.button === 0) {
+          fireWeapon();
+          state.dragMouse.active = true;
+          state.dragMouse.x = e.clientX;
+          state.dragMouse.y = e.clientY;
+        }
+      });
+
+      window.addEventListener('mousemove', function (e) {
+        if (!state.started) return;
+        if (document.pointerLockElement === canvas) {
+          state.camYaw -= e.movementX * 0.0028;
+          state.camPitch = Math.max(-0.25, Math.min(0.85, state.camPitch + e.movementY * 0.0022));
+        } else if (state.dragMouse.active) {
+          const dx = e.clientX - state.dragMouse.x;
+          const dy = e.clientY - state.dragMouse.y;
+          state.dragMouse.x = e.clientX;
+          state.dragMouse.y = e.clientY;
+          state.camYaw -= dx * 0.0045;
+          state.camPitch = Math.max(-0.25, Math.min(0.85, state.camPitch + dy * 0.0035));
+        }
+      });
+
+      window.addEventListener('mouseup', function () { state.dragMouse.active = false; });
+
+      // KLAVYE KONTROLLERİ
+      window.addEventListener('keydown', function (e) {
+        state.keys[e.key.toLowerCase()] = true;
+        if (!state.started) return;
+        const k = e.key.toLowerCase();
+        if (k === '1' && state.mode === 'story') switchHero(0);
+        else if (k === '2' && state.mode === 'story') switchHero(1);
+        else if (k === '3' && state.mode === 'story') switchHero(2);
+        else if (k === 'q') { state.weaponIdx = (state.weaponIdx + 1) % WEAPONS.length; showToast('Silah: ' + WEAPONS[state.weaponIdx].name); }
+        else if (k === 'e') startMission();
+        else if (k === 'f') toggleCar();
+        else if (k === 'h') { state.sirenOn = !state.sirenOn; showToast(state.sirenOn ? '🚨 Polis Sireni Açık' : 'Siren Kapalı'); }
+        else if (k === ' ') {
+          if (state.drivenCar) state.drivenCar.speed *= 0.55;
+          else if (state.onGround) { state.playerVelY = 14; state.onGround = false; }
+        }
+      });
+      window.addEventListener('keyup', function (e) { state.keys[e.key.toLowerCase()] = false; });
+
+      // MOBİL DOKUNMATİK KONTROLLER
+      const stickBase = document.getElementById('stickBase');
+      const stickThumb = document.getElementById('stickThumb');
+      stickBase.addEventListener('pointerdown', function (e) {
+        e.stopPropagation();
+        state.stick.id = e.pointerId;
+        stickBase.setPointerCapture(e.pointerId);
+      });
+      stickBase.addEventListener('pointermove', function (e) {
+        if (state.stick.id !== e.pointerId) return;
+        const r = stickBase.getBoundingClientRect();
+        let dx = e.clientX - (r.left + r.width / 2);
+        let dy = e.clientY - (r.top + r.height / 2);
+        const dist = Math.hypot(dx, dy);
+        if (dist > 36) { dx = (dx / dist) * 36; dy = (dy / dist) * 36; }
+        state.stick.dx = dx / 36;
+        state.stick.dy = dy / 36;
+        stickThumb.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+      });
+      function endStick() { state.stick.id = null; state.stick.dx = 0; state.stick.dy = 0; stickThumb.style.transform = 'translate(0,0)'; }
+      stickBase.addEventListener('pointerup', endStick);
+      stickBase.addEventListener('pointercancel', endStick);
+
+      const lookZone = document.getElementById('touchLookZone');
+      lookZone.addEventListener('pointerdown', function (e) {
+        state.lookTouch.id = e.pointerId;
+        state.lookTouch.x = e.clientX;
+        state.lookTouch.y = e.clientY;
+        lookZone.setPointerCapture(e.pointerId);
+      });
+      lookZone.addEventListener('pointermove', function (e) {
+        if (state.lookTouch.id !== e.pointerId) return;
+        const dx = e.clientX - state.lookTouch.x;
+        const dy = e.clientY - state.lookTouch.y;
+        state.lookTouch.x = e.clientX;
+        state.lookTouch.y = e.clientY;
+        state.camYaw -= dx * 0.0065;
+        state.camPitch = Math.max(-0.2, Math.min(0.85, state.camPitch + dy * 0.005));
+      });
+      lookZone.addEventListener('pointerup', function () { state.lookTouch.id = null; });
+
+      // BUTON BAĞLANTILARI
+      document.getElementById('playStoryBtn').addEventListener('click', function () { startMode('story'); });
+      document.getElementById('playPoliceBtn').addEventListener('click', function () { startMode('police'); });
+      document.getElementById('lockBanner').addEventListener('click', requestFreeLook);
+      document.getElementById('freeCamBtn').addEventListener('click', requestFreeLook);
+
+      document.getElementById('gfxHighBtn').addEventListener('click', function () {
+        state.highGfx = true;
+        renderer.shadowMap.enabled = true;
+        showToast('✨ Yüksek Grafik ve Gölgeler Açık');
+      });
+      document.getElementById('gfxFastBtn').addEventListener('click', function () {
+        state.highGfx = false;
+        renderer.shadowMap.enabled = false;
+        showToast('⚡ Akıcı 60 FPS Modu Açık');
+      });
+      document.getElementById('toggleTouchMenuBtn').addEventListener('click', function () {
+        state.touchUI = !state.touchUI;
+        showToast(state.touchUI ? '📱 Mobil Kontroller Açık' : '🖥️ PC Fare/Klavye Modu');
+      });
+
+      document.getElementById('openMenuBtn').addEventListener('click', function () {
+        if (document.exitPointerLock) { try { document.exitPointerLock(); } catch (e) {} }
+        document.getElementById('startOverlay').classList.remove('hidden');
+        document.getElementById('startOverlay').classList.add('flex-center');
+      });
+
+      document.getElementById('char0Btn').addEventListener('click', function () { switchHero(0); });
+      document.getElementById('char1Btn').addEventListener('click', function () { switchHero(1); });
+      document.getElementById('char2Btn').addEventListener('click', function () { switchHero(2); });
+      document.getElementById('nextWeaponBtn').addEventListener('click', function () { state.weaponIdx = (state.weaponIdx + 1) % WEAPONS.length; showToast('Silah: ' + WEAPONS[state.weaponIdx].name); });
+      document.getElementById('missionActBtn').addEventListener('click', startMission);
+      document.getElementById('carActBtn').addEventListener('click', toggleCar);
+      document.getElementById('sirenToggleBtn').addEventListener('click', function () { state.sirenOn = !state.sirenOn; showToast(state.sirenOn ? '🚨 Siren Açık' : 'Siren Kapalı'); });
+      document.getElementById('mFireBtn').addEventListener('pointerdown', function (e) { e.stopPropagation(); fireWeapon(); });
+      document.getElementById('mJumpBtn').addEventListener('pointerdown', function (e) {
+        e.stopPropagation();
+        if (state.drivenCar) state.drivenCar.speed *= 0.55;
+        else if (state.onGround) { state.playerVelY = 14; state.onGround = false; }
+      });
+
+      function tp(x, z, label) {
+        if (state.drivenCar) toggleCar();
+        state.playerPos.set(x, 0, z);
+        playerMesh.position.copy(state.playerPos);
+        showToast(label);
+      }
+      document.getElementById('tpCenter').addEventListener('click', function () { tp(0, 75, '🏙️ Merkez'); });
+      document.getElementById('tpLspd').addEventListener('click', function () { tp(-75, 42, '🚔 LSPD Karakolu'); });
+      document.getElementById('tpBeach').addEventListener('click', function () { tp(0, 470, '🏖️ Vespucci Sahili'); });
+      document.getElementById('tpHills').addEventListener('click', function () { tp(-150, -140, '⛰️ Vinewood'); });
+
+      window.addEventListener('resize', function () {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      // FİZİK VE OYUN DÖNGÜSÜ
+      let elapsed = 0;
+      function update(dt) {
+        elapsed += dt;
+        ringMesh.rotation.z = elapsed * 2;
+        beamMesh.position.y = 14 + Math.sin(elapsed * 3) * 1.5;
+
+        if (!state.started) {
+          camera.position.set(Math.sin(elapsed * 0.2) * 140, 75, Math.cos(elapsed * 0.2) * 140);
+          camera.lookAt(0, 15, 40);
+          return;
+        }
+
+        if (state.fireCd > 0) state.fireCd = Math.max(0, state.fireCd - dt);
+        if (state.enemyCd > 0) state.enemyCd = Math.max(0, state.enemyCd - dt);
+
+        const kFwd = (state.keys['w'] || state.keys['arrowup'] ? 1 : 0) - (state.keys['s'] || state.keys['arrowdown'] ? 1 : 0);
+        const kStrafe = (state.keys['d'] || state.keys['arrowright'] ? 1 : 0) - (state.keys['a'] || state.keys['arrowleft'] ? 1 : 0);
+        const fwd = Math.abs(state.stick.dy) > 0.1 ? -state.stick.dy : kFwd;
+        const strafe = Math.abs(state.stick.dx) > 0.1 ? state.stick.dx : kStrafe;
+
+        if (state.drivenCar) {
+          const car = state.drivenCar;
+          if (Math.abs(strafe) > 0.05) {
+            car.mesh.rotation.y -= strafe * 2.2 * dt;
+            state.camYaw -= strafe * 1.4 * dt;
+          }
+          if (fwd > 0.05) car.speed = Math.min(car.maxSpeed, car.speed + 55 * fwd * dt);
+          else if (fwd < -0.05) car.speed = Math.max(-35, car.speed + 48 * fwd * dt);
+          else car.speed *= Math.pow(0.2, dt);
+
+          const nx = car.mesh.position.x - Math.sin(car.mesh.rotation.y) * car.speed * dt;
+          const nz = car.mesh.position.z - Math.cos(car.mesh.rotation.y) * car.speed * dt;
+          if (!hasCollision(nx, nz, 2.2)) {
+            car.mesh.position.x = nx;
+            car.mesh.position.z = nz;
+          } else {
+            car.speed *= -0.35;
+          }
+          state.playerPos.copy(car.mesh.position);
+        } else {
+          playerMesh.rotation.y = state.camYaw;
+          playerMesh.userData.gun.visible = state.weaponIdx > 0;
+
+          const moving = Math.abs(fwd) > 0.05 || Math.abs(strafe) > 0.05;
+          if (moving) {
+            state.walkTime += 12 * dt;
+            const fX = -Math.sin(state.camYaw), fZ = -Math.cos(state.camYaw);
+            const rX = Math.cos(state.camYaw), rZ = -Math.sin(state.camYaw);
+            const vx = (fX * fwd + rX * strafe) * 24 * dt;
+            const vz = (fZ * fwd + rZ * strafe) * 24 * dt;
+            if (!hasCollision(state.playerPos.x + vx, state.playerPos.z, 0.9)) state.playerPos.x += vx;
+            if (!hasCollision(state.playerPos.x, state.playerPos.z + vz, 0.9)) state.playerPos.z += vz;
+
+            const sw = Math.sin(state.walkTime) * 0.65;
+            playerMesh.userData.legL.rotation.x = sw;
+            playerMesh.userData.legR.rotation.x = -sw;
+            playerMesh.userData.armL.rotation.x = -sw * 0.7;
+          } else {
+            playerMesh.userData.legL.rotation.x = 0;
+            playerMesh.userData.legR.rotation.x = 0;
+            playerMesh.userData.armL.rotation.x = 0;
+          }
+
+          state.playerVelY -= 36 * dt;
+          state.playerPos.y += state.playerVelY * dt;
+          if (state.playerPos.y <= 0) {
+            state.playerPos.y = 0;
+            state.playerVelY = 0;
+            state.onGround = true;
+          }
+          playerMesh.position.copy(state.playerPos);
+        }
+
+        // TRAFİK VE SİRENLER
+        state.cars.forEach(function (c) {
+          if (c.isPolice && c.mesh.userData.redBar) {
+            const flash = Math.sin(elapsed * 16) > 0;
+            c.mesh.userData.redBar.material.color.setHex(state.sirenOn ? (flash ? 0xef4444 : 0x450a0a) : 0x7f1d1d);
+            c.mesh.userData.blueBar.material.color.setHex(state.sirenOn ? (!flash ? 0x3b82f6 : 0x172554) : 0x1e3a8a);
+          }
+          if (!c.ai || c === state.drivenCar) return;
+          if (c.axis === 'z') {
+            c.mesh.position.z += c.dir * 22 * dt;
+            c.mesh.rotation.y = c.dir > 0 ? Math.PI : 0;
+            if (c.mesh.position.z > 460) c.dir = -1;
+            if (c.mesh.position.z < -160) c.dir = 1;
+          } else {
+            c.mesh.position.x += c.dir * 22 * dt;
+            c.mesh.rotation.y = c.dir > 0 ? -Math.PI / 2 : Math.PI / 2;
+            if (c.mesh.position.x > 310) c.dir = -1;
+            if (c.mesh.position.x < -310) c.dir = 1;
+          }
+        });
+
+        // POLİS TAKİBİ
+        state.policeCars.forEach(function (pc) {
+          const dx = state.playerPos.x - pc.mesh.position.x;
+          const dz = state.playerPos.z - pc.mesh.position.z;
+          const dist = Math.hypot(dx, dz) || 1;
+          pc.mesh.rotation.y = Math.atan2(-dx, -dz);
+          if (dist > 14) {
+            pc.mesh.position.x += (dx / dist) * 30 * dt;
+            pc.mesh.position.z += (dz / dist) * 30 * dt;
+          }
+        });
+
+        // YAYALAR
+        state.peds.forEach(function (ped) {
+          if (!ped.alive) return;
+          ped.phase += 6 * dt;
+          ped.mesh.position.z += ped.dir * 4.5 * dt;
+          ped.mesh.rotation.y = ped.dir > 0 ? Math.PI : 0;
+          ped.mesh.userData.legL.rotation.x = Math.sin(ped.phase) * 0.5;
+          ped.mesh.userData.legR.rotation.x = -Math.sin(ped.phase) * 0.5;
+          if (ped.mesh.position.z > 460) ped.dir = -1;
+          if (ped.mesh.position.z < -160) ped.dir = 1;
+        });
+
+        // DÜŞMANLAR VE GÖREV KONTROLÜ
+        let liveEnemies = 0;
+        state.enemies.forEach(function (en) {
+          if (!en.alive) return;
+          liveEnemies++;
+          const dx = state.playerPos.x - en.mesh.position.x;
+          const dz = state.playerPos.z - en.mesh.position.z;
+          const dist = Math.hypot(dx, dz) || 1;
+          en.mesh.rotation.y = Math.atan2(-dx, -dz);
+          if (dist > 14 && dist < 110) {
+            en.phase += 8 * dt;
+            en.mesh.position.x += (dx / dist) * 10 * dt;
+            en.mesh.position.z += (dz / dist) * 10 * dt;
+            en.mesh.userData.legL.rotation.x = Math.sin(en.phase) * 0.5;
+            en.mesh.userData.legR.rotation.x = -Math.sin(en.phase) * 0.5;
+          }
+          if (dist < 75 && state.enemyCd <= 0) {
+            state.enemyCd = 1.4;
+            if (state.armor > 0) state.armor = Math.max(0, state.armor - 4);
+            else state.hp = Math.max(0, state.hp - 4);
+            if (state.hp <= 0) {
+              state.hp = 100; state.armor = 100; state.missionActive = false; clearEnemies(); syncMarker();
+              showToast('💀 Hastaneye kaldırıldın!');
+            }
+          }
+        });
+
+        const missions = getMissions();
+        if (state.missionActive && state.enemies.length > 0 && liveEnemies === 0) {
+          const cur = missions[state.missionIdx];
+          state.cash += cur.reward;
+          state.missionActive = false;
+          clearEnemies();
+          state.missionIdx = (state.missionIdx + 1) % missions.length;
+          syncMarker();
+          showToast('🏆 ' + cur.name + ' Tamamlandı! +$' + cur.reward.toLocaleString());
+        }
+
+        // MERMİLER
+        for (let i = state.bullets.length - 1; i >= 0; i--) {
+          const b = state.bullets[i];
+          b.mesh.position.x += b.vx * dt;
+          b.mesh.position.z += b.vz * dt;
+          b.life -= dt;
+          let hit = false;
+          state.enemies.forEach(function (en) {
+            if (en.alive && Math.hypot(en.mesh.position.x - b.mesh.position.x, en.mesh.position.z - b.mesh.position.z) < 2.2) {
+              en.hp -= b.dmg;
+              hit = true;
+              if (en.hp <= 0) {
+                en.alive = false;
+                en.mesh.rotation.x = Math.PI / 2;
+                en.mesh.position.y = 0.35;
+                state.cash += 800;
+              }
+            }
+          });
+          state.peds.forEach(function (ped) {
+            if (!hit && ped.alive && Math.hypot(ped.mesh.position.x - b.mesh.position.x, ped.mesh.position.z - b.mesh.position.z) < 2.0) {
+              ped.hp -= b.dmg;
+              hit = true;
+              if (ped.hp <= 0) {
+                ped.alive = false;
+                ped.mesh.rotation.x = Math.PI / 2;
+                ped.mesh.position.y = 0.35;
+                if (state.mode === 'story') { state.stars = Math.min(5, state.stars + 1); syncPoliceChase(); }
+              }
+            }
+          });
+          if (hit || b.life <= 0) {
+            scene.remove(b.mesh);
+            state.bullets.splice(i, 1);
+          }
+        }
+
+        // 3. ŞAHIS KAMERA KONUMU
+        const camDist = state.drivenCar ? 13.5 : 7.8;
+        const camH = state.drivenCar ? 4.2 : 2.9;
+        const cx = state.playerPos.x + Math.sin(state.camYaw) * Math.cos(state.camPitch) * camDist;
+        const cy = state.playerPos.y + camH + Math.sin(state.camPitch) * camDist;
+        const cz = state.playerPos.z + Math.cos(state.camYaw) * Math.cos(state.camPitch) * camDist;
+        camera.position.lerp(new THREE.Vector3(cx, Math.max(1.2, cy), cz), Math.min(1, 18 * dt));
+        camera.lookAt(state.playerPos.x, state.playerPos.y + (state.drivenCar ? 1.6 : 1.9), state.playerPos.z);
+
+        // HUD GÜNCELLEME
+        const hero = HEROES[state.heroIdx];
+        document.getElementById('modeHeroText').textContent = (state.mode === 'police' ? 'POLİS' : 'HİKAYE') + ' • ' + hero.name.toUpperCase();
+        document.getElementById('moneyText').textContent = '$' + state.cash.toLocaleString();
+        document.getElementById('hpVal').textContent = state.hp;
+        document.getElementById('armorVal').textContent = state.armor;
+        document.getElementById('hpFill').style.width = state.hp + '%';
+        document.getElementById('armorFill').style.width = state.armor + '%';
+        document.getElementById('weaponText').textContent = WEAPONS[state.weaponIdx].name;
+
+        document.querySelectorAll('#starsRow [data-s]').forEach(function (el) {
+          el.style.color = Number(el.getAttribute('data-s')) <= state.stars ? '#facc15' : '#475569';
+        });
+
+        const curM = missions[state.missionIdx];
+        const distM = Math.round(Math.hypot(state.playerPos.x - curM.start[0], state.playerPos.z - curM.start[1]));
+        document.getElementById('missionStep').textContent = 'GÖREV ' + (state.missionIdx + 1) + '/' + missions.length;
+        document.getElementById('missionDist').textContent = state.missionActive ? ('Hedef: ' + liveEnemies) : ('Mesafe: ' + distM + ' m');
+        document.getElementById('missionName').textContent = curM.name;
+        document.getElementById('missionInfo').textContent = curM.desc;
+
+        const carPanel = document.getElementById('carPanel');
+        if (state.drivenCar) {
+          carPanel.classList.remove('hidden');
+          document.getElementById('carTitle').textContent = state.drivenCar.name;
+          document.getElementById('carSpeed').textContent = Math.round(Math.abs(state.drivenCar.speed) * 2.2) + ' KM/S';
+        } else {
+          carPanel.classList.add('hidden');
+        }
+
+        const ctxMsg = document.getElementById('contextMsg');
+        let promptTxt = '';
+        if (!state.drivenCar) {
+          if (!state.missionActive && distM < 14) promptTxt = '🔥 Görevi başlatmak için [E] bas: ' + curM.name;
+          else {
+            state.cars.forEach(function (c) {
+              if (Math.hypot(c.mesh.position.x - state.playerPos.x, c.mesh.position.z - state.playerPos.z) < 14) {
+                promptTxt = '🚗 Binmek için [F] bas: ' + c.name;
+              }
+            });
+          }
+        }
+        if (promptTxt) { ctxMsg.textContent = promptTxt; ctxMsg.classList.remove('hidden'); }
+        else ctxMsg.classList.add('hidden');
+
+        // MİNİ RADAR
+        const rc = document.getElementById('radarCanvas').getContext('2d');
+        rc.fillStyle = '#040914';
+        rc.fillRect(0, 0, 124, 124);
+        const sc = 0.2;
+        rc.strokeStyle = '#334155';
+        rc.lineWidth = 3;
+        STREET_X.forEach(function (rx) {
+          const x = 62 + (rx - state.playerPos.x) * sc;
+          rc.beginPath(); rc.moveTo(x, 0); rc.lineTo(x, 124); rc.stroke();
+        });
+        STREET_Z.forEach(function (rz) {
+          const y = 62 + (rz - state.playerPos.z) * sc;
+          rc.beginPath(); rc.moveTo(0, y); rc.lineTo(124, y); rc.stroke();
+        });
+        rc.fillStyle = state.mode === 'police' ? '#3b82f6' : '#facc15';
+        rc.beginPath();
+        rc.arc(62 + (curM.start[0] - state.playerPos.x) * sc, 62 + (curM.start[1] - state.playerPos.z) * sc, 4, 0, Math.PI * 2);
+        rc.fill();
+
+        rc.save();
+        rc.translate(62, 62);
+        rc.rotate(-state.camYaw);
+        rc.fillStyle = '#38bdf8';
+        rc.beginPath(); rc.moveTo(0, -6); rc.lineTo(4, 5); rc.lineTo(-4, 5); rc.closePath(); rc.fill();
+        rc.restore();
+      }
+
+      let last = 0, fCount = 0, fTimer = 0;
+      function animate(now) {
+        if (!last) last = now;
+        const dt = Math.min(0.05, (now - last) / 1000);
+        last = now;
+        fCount++; fTimer += dt;
+        if (fTimer >= 0.5) {
+          document.getElementById('fpsText').textContent = Math.round(fCount / fTimer) + ' FPS';
+          fCount = 0; fTimer = 0;
+        }
+        update(dt);
+        renderer.render(scene, camera);
+        requestAnimationFrame(animate);
+      }
+      requestAnimationFrame(animate);
     })();
   </script>
 </body>
